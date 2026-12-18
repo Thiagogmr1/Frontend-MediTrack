@@ -20,22 +20,39 @@ export function DoctorAddPatient({ onBack, onPatientAdded }: DoctorAddPatientPro
   const [phone, setPhone] = useState("")
   const [birthDate, setBirthDate] = useState("")
   const [cpf, setCpf] = useState("")
-  const { user } = useAuth()
+  const { user, token } = useAuth()
   const [loading, setLoading] = useState(false)
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+
+    const cleanCpf = cpf.replace(/\D/g, "")
+    const cleanPhone = phone.replace(/\D/g, "")
+
+    if (cleanCpf.length !== 11) {
+      toast.error("Informe um CPF válido com 11 dígitos")
+      return
+    }
+
+    if (cleanPhone.length < 10 || cleanPhone.length > 11) {
+      toast.error("Informe um telefone (WhatsApp) válido com DDD")
+      return
+    }
+
     setLoading(true)
 
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/register/patient`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({
           name,
-          cpf,
+          cpf: cleanCpf,
           birth_date: birthDate,
-          phone,
+          phone: cleanPhone,
           doctor_id: user?.user_id,
         }),
       })
@@ -135,6 +152,7 @@ export function DoctorAddPatient({ onBack, onPatientAdded }: DoctorAddPatientPro
                     value={cpf}
                     onValueChange={(values) => setCpf(values.value)}
                     placeholder="000.000.000-00"
+                    required
                     className="w-full border border-input rounded-md px-3 py-2 pl-9 text-sm bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-0"
                   />
                 </div>
@@ -160,6 +178,7 @@ export function DoctorAddPatient({ onBack, onPatientAdded }: DoctorAddPatientPro
                     value={phone}
                     onValueChange={(values) => setPhone(values.value)}
                     placeholder="(00) 00000-0000"
+                    required
                     className="w-full border border-input rounded-md px-3 py-2 pl-9 text-sm bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-0"
                   />
                 </div>

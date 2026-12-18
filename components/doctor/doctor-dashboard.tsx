@@ -251,6 +251,7 @@ export function DoctorDashboard() {
             <DoctorAddPatient
               onBack={() => setView("patients")}
               onPatientAdded={() => {
+                fetchOverview()
                 fetchAllPatients()
                 setView("patients")
               }}

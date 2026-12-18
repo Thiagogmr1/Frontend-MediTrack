@@ -31,18 +31,18 @@ export function DoctorOverview({ overview, onSelectPatient }: DoctorOverviewProp
     adesao: p.adherence,
   }))
 
-  const lowAdherenceCount = overview.patients.filter((p) => p.adherence < 70).length
-  const highAdherenceCount = overview.patients.filter((p) => p.adherence >= 90).length
+  const lowAdherenceCount = overview.patients.filter((p) => p.adherence < 50).length
+  const highAdherenceCount = overview.patients.filter((p) => p.adherence >= 80).length
 
   function getAdherenceColor(adherence: number) {
-    if (adherence >= 90) return "text-success"
-    if (adherence >= 70) return "text-warning"
+    if (adherence >= 80) return "text-success"
+    if (adherence >= 50) return "text-warning"
     return "text-destructive"
   }
 
   function getAdherenceBg(adherence: number) {
-    if (adherence >= 90) return "bg-success"
-    if (adherence >= 70) return "bg-warning"
+    if (adherence >= 80) return "bg-success"
+    if (adherence >= 50) return "bg-warning"
     return "bg-destructive"
   }
 
@@ -163,7 +163,7 @@ export function DoctorOverview({ overview, onSelectPatient }: DoctorOverviewProp
                 </tr>
               </thead>
               <tbody>
-                {overview.patients
+                {[...overview.patients]
                   .sort((a, b) => a.adherence - b.adherence)
                   .map((patient) => (
                     <tr key={patient.patient_id} className="border-b border-border/50 last:border-0">
@@ -209,7 +209,7 @@ export function DoctorOverview({ overview, onSelectPatient }: DoctorOverviewProp
 
           {/* Mobile cards */}
           <div className="md:hidden flex flex-col gap-3">
-            {overview.patients
+            {[...overview.patients]
               .sort((a, b) => a.adherence - b.adherence)
               .map((patient) => (
                 <div
@@ -229,9 +229,9 @@ export function DoctorOverview({ overview, onSelectPatient }: DoctorOverviewProp
                     </div>
                   </div>
                   <Badge
-                    className={`${patient.adherence >= 90
+                    className={`${patient.adherence >= 80
                         ? "bg-success/10 text-success border-success/20"
-                        : patient.adherence >= 70
+                        : patient.adherence >= 50
                           ? "bg-warning/10 text-warning border-warning/20"
                           : "bg-destructive/10 text-destructive border-destructive/20"
                       }`}

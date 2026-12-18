@@ -356,8 +356,8 @@ export function DoctorNewPrescription({
                                         )}
                                     </div>
 
-                                    {/* Indicação + Frequência */}
-                                    {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    {/* Indicação + Observações */}
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <div className="space-y-2">
                                             <Label>Indicação de uso</Label>
                                             <Input
@@ -367,23 +367,13 @@ export function DoctorNewPrescription({
                                             />
                                         </div>
                                         <div className="space-y-2">
-                                            <Label>Frequência</Label>
+                                            <Label>Observações</Label>
                                             <Input
-                                                placeholder="Ex: A cada 8 horas"
-                                                value={med.frequency}
-                                                onChange={(e) => updateMedication(med.id, "frequency", e.target.value)}
+                                                placeholder="Ex: Evitar com álcool"
+                                                value={med.notes}
+                                                onChange={(e) => updateMedication(med.id, "notes", e.target.value)}
                                             />
                                         </div>
-                                    </div> */}
-
-                                    {/* Observações */}
-                                    <div className="space-y-2">
-                                        <Label>Observações</Label>
-                                        <Input
-                                            placeholder="Ex: Evitar com álcool"
-                                            value={med.notes}
-                                            onChange={(e) => updateMedication(med.id, "notes", e.target.value)}
-                                        />
                                     </div>
 
                                     {/* Horários */}

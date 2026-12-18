@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { ArrowLeft, TrendingUp, Flame, AlertTriangle, Calendar, Plus, Phone, Clock, Trash2, Pill, 
 ChevronDown, ChevronUp, FileText, Eye, Pencil, PauseCircle, X, RotateCcw, Repeat, PlayCircle, CalendarDays } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -127,8 +127,11 @@ function isCompleted(p: Pick<PrescriptionSummary, "status" | "has_continuous" | 
   return lastDose < new Date()
 }
 
-function statusBadge(status: string, p?: Pick<PrescriptionSummary, "status" | "has_continuous" | "latest_end_date" | "latest_scheduled_time">) {
-  if (p && isCompleted(p)) {
+function statusBadge(
+  status: string,
+  p?: Pick<PrescriptionSummary, "status" | "has_continuous" | "latest_end_date" | "latest_scheduled_time"> | boolean
+) {
+  if (p === true || (typeof p === "object" && p && isCompleted(p))) {
     return <Badge className="bg-blue-500/15 text-blue-600 border-blue-500/30 hover:bg-blue-500/15">Concluída</Badge>
   }
   switch (status) {
@@ -160,26 +163,28 @@ const MONTHS_SHORT = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "S
 export function DoctorPatientDetail({ patient, onBack }: DoctorPatientDetailProps) {
   const { token, user } = useAuth()
   const [prescriptionOpen, setPrescriptionOpen] = useState(false)
+  const [refreshKey, setRefreshKey] = useState(0)
   const [dashboard, setDashboard] = useState<PatientDashboard | null>(null)
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    async function fetchDashboard() {
-      try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/dashboard/patient/${patient.patient_id}`,
-          { headers: { Authorization: `Bearer ${token}` } }
-        )
-        const data = await res.json()
-        setDashboard(data)
-      } catch {
-        toast.error("Erro ao carregar dados do paciente")
-      } finally {
-        setLoading(false)
-      }
+  const fetchDashboard = useCallback(async () => {
+    try {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/dashboard/patient/${patient.patient_id}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      )
+      const data = await res.json()
+      setDashboard(data)
+    } catch {
+      toast.error("Erro ao carregar dados do paciente")
+    } finally {
+      setLoading(false)
     }
-    fetchDashboard()
   }, [patient.patient_id, token])
+
+  useEffect(() => {
+    fetchDashboard()
+  }, [fetchDashboard])
 
   const annualCalendar = (() => {
     const today = new Date()
@@ -261,6 +266,8 @@ export function DoctorPatientDetail({ patient, onBack }: DoctorPatientDetailProp
               token={token!}
               onSave={() => {
                 setPrescriptionOpen(false)
+                setRefreshKey((k) => k + 1)
+                fetchDashboard()
                 toast.success("Prescrição criada com sucesso!")
               }}
             />
@@ -412,6 +419,7 @@ export function DoctorPatientDetail({ patient, onBack }: DoctorPatientDetailProp
             doctorId={user?.user_id!}
             patientId={patient.patient_id}
             token={token!}
+            refreshKey={refreshKey}
           />
         </TabsContent>
 
@@ -527,14 +535,16 @@ function PrescriptionList({
   doctorId,
   patientId,
   token,
+  refreshKey = 0,
 }: {
   doctorId: number
   patientId: number
   token: string
+  refreshKey?: number
 }) {
   const [prescriptions, setPrescriptions] = useState<PrescriptionSummary[]>([])
   const [loading, setLoading] = useState(true)
-  const [viewTarget, setViewTarget] = useState<PrescriptionDetail | null>(null)
+  const [viewTarget, setViewTarget] = useState<{ detail: PrescriptionDetail; completed: boolean } | null>(null)
   const [editTarget, setEditTarget] = useState<PrescriptionDetail | null>(null)
   const [confirmAction, setConfirmAction] = useState<{ type: "suspend" | "delete" | "reactivate"; id: number } | null>(null)
   const [actionLoading, setActionLoading] = useState(false)
@@ -562,10 +572,10 @@ function PrescriptionList({
     return res.json() as Promise<PrescriptionDetail>
   }
 
-  async function handleView(prescriptionId: number) {
+  async function handleView(p: PrescriptionSummary) {
     try {
-      const detail = await fetchDetail(prescriptionId)
-      setViewTarget(detail)
+      const detail = await fetchDetail(p.prescription_id)
+      setViewTarget({ detail, completed: isCompleted(p) })
     } catch {
       toast.error("Erro ao carregar prescrição")
     }
@@ -618,7 +628,7 @@ function PrescriptionList({
     }
   }
 
-  useEffect(() => { fetchList() }, [doctorId, patientId])
+  useEffect(() => { fetchList() }, [doctorId, patientId, refreshKey])
 
   if (loading) {
     return <p className="text-sm text-muted-foreground py-6 text-center">Carregando prescrições...</p>
@@ -643,7 +653,7 @@ function PrescriptionList({
           <Card
             key={p.prescription_id}
             className="border-border cursor-pointer transition-all duration-200 hover:border-primary/40 hover:shadow-md hover:bg-muted/30"
-            onClick={() => handleView(p.prescription_id)}
+            onClick={() => handleView(p)}
           >
             <CardContent className="pt-2 pb-2">
               <div className="flex items-start justify-between gap-4">
@@ -680,7 +690,7 @@ function PrescriptionList({
                   className="flex items-center gap-1 shrink-0"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  {p.status === "active" && (
+                  {p.status === "active" && !isCompleted(p) && (
                     <>
                       <Tooltip>
                         <TooltipTrigger asChild>
@@ -761,12 +771,12 @@ function PrescriptionList({
           <DialogHeader>
             <DialogTitle>Detalhes da Prescrição</DialogTitle>
             <DialogDescription>
-              Criada em {viewTarget && formatDate(viewTarget.created_at)}
+              Criada em {viewTarget && formatDate(viewTarget.detail.created_at)}
               {" · "}
-              {viewTarget && statusBadge(viewTarget.status)}
+              {viewTarget && statusBadge(viewTarget.detail.status, viewTarget.completed)}
             </DialogDescription>
           </DialogHeader>
-          {viewTarget && <PrescriptionDetailView prescription={viewTarget} />}
+          {viewTarget && <PrescriptionDetailView prescription={viewTarget.detail} />}
         </DialogContent>
       </Dialog>
 
@@ -885,6 +895,13 @@ function PrescriptionDetailView({ prescription }: { prescription: PrescriptionDe
                     ) : med.end_date ? formatDate(med.end_date) : "—"}
                   </span>
                 </div>
+                {med.weekly && (
+                  <div className="col-span-2">
+                    <span className="inline-flex items-center gap-1 text-primary font-medium">
+                      <CalendarDays className="w-3 h-3" /> Uso semanal
+                    </span>
+                  </div>
+                )}
                 {med.indication && (
                   <div className="col-span-2">
                     <span className="text-muted-foreground">Indicação: </span>
@@ -956,6 +973,19 @@ function PrescriptionEditForm({
     )
   }
 
+  function addMedication() {
+    setMedications((prev) => [...prev, createEmptyMedication()])
+  }
+
+  function removeMedication(id: string) {
+    if (medications.length === 1) {
+      toast.error("A prescrição deve ter ao menos um medicamento")
+      return
+    }
+    setMedications((prev) => prev.filter((m) => m.id !== id))
+    setCollapsedMeds((prev) => { prev.delete(id); return new Set(prev) })
+  }
+
   function toggleCollapse(id: string) {
     setCollapsedMeds((prev) => {
       const next = new Set(prev)
@@ -1006,6 +1036,10 @@ function PrescriptionEditForm({
         toast.error(`Informe a data de fim de "${med.name}" ou marque uso contínuo`)
         return
       }
+      if (!med.continuous_use && med.end_date < med.start_date) {
+        toast.error(`A data de fim não pode ser anterior à de início em "${med.name}"`)
+        return
+      }
       for (const s of med.schedules) {
         if (!s.scheduled_time) {
           toast.error(`Preencha todos os horários de "${med.name}"`)
@@ -1026,6 +1060,7 @@ function PrescriptionEditForm({
           start_date: m.start_date,
           end_date: m.continuous_use ? null : m.end_date,
           continuous_use: m.continuous_use,
+          weekly: m.weekly,
           frequency: m.frequency || null,
           schedules: m.schedules,
         })),
@@ -1067,13 +1102,22 @@ function PrescriptionEditForm({
                     <Pill className="w-4 h-4 text-primary" />
                     {med.name ? `${med.name}${med.dosage ? ` — ${med.dosage}` : ""}` : `Medicamento ${medIndex + 1}`}
                   </CardTitle>
-                  <Button
-                    variant="ghost" size="icon"
-                    className="h-8 w-8 text-muted-foreground"
-                    onClick={() => toggleCollapse(med.id)}
-                  >
-                    {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
-                  </Button>
+                  <div className="flex items-center gap-1">
+                    <Button
+                      variant="ghost" size="icon"
+                      className="h-8 w-8 text-muted-foreground"
+                      onClick={() => toggleCollapse(med.id)}
+                    >
+                      {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+                    </Button>
+                    <Button
+                      variant="ghost" size="icon"
+                      className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                      onClick={() => removeMedication(med.id)}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
                 </div>
               </CardHeader>
 
@@ -1082,7 +1126,10 @@ function PrescriptionEditForm({
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5">
                       <Label className="text-xs">Nome <span className="text-destructive">*</span></Label>
-                      <Input value={med.name} onChange={(e) => updateMedication(med.id, "name", e.target.value)} />
+                      <MedicationAutocomplete
+                        value={med.name}
+                        onChange={(value) => updateMedication(med.id, "name", value)}
+                      />
                     </div>
                     <div className="space-y-1.5">
                       <Label className="text-xs">Dosagem <span className="text-destructive">*</span></Label>
@@ -1137,17 +1184,12 @@ function PrescriptionEditForm({
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5">
                       <Label className="text-xs">Indicação de uso</Label>
-                      <Input placeholder="Ex: Em jejum" value={med.indication} onChange={(e) => updateMedication(med.id, "indication", e.target.value)} />
+                      <Input placeholder="Ex: Em jejum, com água" value={med.indication} onChange={(e) => updateMedication(med.id, "indication", e.target.value)} />
                     </div>
                     <div className="space-y-1.5">
-                      <Label className="text-xs">Frequência</Label>
-                      <Input placeholder="Ex: A cada 8 horas" value={med.frequency} onChange={(e) => updateMedication(med.id, "frequency", e.target.value)} />
+                      <Label className="text-xs">Observações</Label>
+                      <Input placeholder="Ex: Evitar com álcool" value={med.notes} onChange={(e) => updateMedication(med.id, "notes", e.target.value)} />
                     </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <Label className="text-xs">Observações</Label>
-                    <Input placeholder="Ex: Evitar com álcool" value={med.notes} onChange={(e) => updateMedication(med.id, "notes", e.target.value)} />
                   </div>
 
                   <div className="space-y-1.5">
@@ -1190,6 +1232,14 @@ function PrescriptionEditForm({
             </Card>
           )
         })}
+        <Button
+          variant="outline"
+          className="w-full gap-2 border-dashed text-muted-foreground hover:text-foreground"
+          onClick={addMedication}
+        >
+          <Plus className="w-4 h-4" />
+          Adicionar Medicamento
+        </Button>
       </div>
 
       <Button className="w-full" onClick={handleSubmit} disabled={loading}>
