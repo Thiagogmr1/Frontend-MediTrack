@@ -1,8 +1,9 @@
 "use client"
 
-import { useState, useMemo } from "react"
-import { Search, Users, TrendingUp, TrendingDown, Minus, ChevronRight } from "lucide-react"
+import { useState, useMemo, useEffect } from "react"
+import { Search, Users, TrendingUp, TrendingDown, Minus, ChevronRight, UserPlus } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -10,13 +11,24 @@ import type { Patient } from "./doctor-dashboard"
 
 interface DoctorPatientsListProps {
   patients: Patient[]
+  initialFilter?: "all" | "high" | "medium" | "low"
   onSelectPatient: (patient: Patient) => void
+  onAddPatient?: () => void
 }
 
-export function DoctorPatientsList({ patients, onSelectPatient }: DoctorPatientsListProps) {
+export function DoctorPatientsList({
+  patients,
+  initialFilter = "all",
+  onSelectPatient,
+  onAddPatient,
+}: DoctorPatientsListProps) {
   const [search, setSearch] = useState("")
   const [sortBy, setSortBy] = useState<"name" | "adherence" | "age">("name")
-  const [filterAdherence, setFilterAdherence] = useState<"all" | "high" | "medium" | "low">("all")
+  const [filterAdherence, setFilterAdherence] = useState<"all" | "high" | "medium" | "low">(initialFilter)
+
+  useEffect(() => {
+    setFilterAdherence(initialFilter)
+  }, [initialFilter])
 
   const filteredPatients = useMemo(() => {
     let result = [...patients]
@@ -77,11 +89,19 @@ export function DoctorPatientsList({ patients, onSelectPatient }: DoctorPatients
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-foreground tracking-tight">Pacientes</h1>
-        <p className="text-muted-foreground mt-1">
-          Gerencie e acompanhe todos os seus pacientes
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground tracking-tight">Pacientes</h1>
+          <p className="text-muted-foreground mt-1 text-sm">
+            Gerencie e acompanhe todos os seus pacientes
+          </p>
+        </div>
+        {onAddPatient && (
+          <Button size="sm" className="gap-1.5 self-start sm:self-auto" onClick={onAddPatient}>
+            <UserPlus className="w-4 h-4" />
+            Novo Paciente
+          </Button>
+        )}
       </div>
 
       {/* Stats Cards */}
@@ -183,8 +203,20 @@ export function DoctorPatientsList({ patients, onSelectPatient }: DoctorPatients
         </CardHeader>
         <CardContent className="p-0">
           {filteredPatients.length === 0 ? (
-            <div className="p-8 text-center text-muted-foreground">
-              Nenhum paciente encontrado com os filtros selecionados.
+            <div className="p-8 text-center text-muted-foreground space-y-3">
+              <p className="text-sm">Nenhum paciente encontrado com os filtros selecionados.</p>
+              {(search || filterAdherence !== "all") && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setSearch("")
+                    setFilterAdherence("all")
+                  }}
+                >
+                  Limpar filtros
+                </Button>
+              )}
             </div>
           ) : (
             <div className="divide-y divide-border">

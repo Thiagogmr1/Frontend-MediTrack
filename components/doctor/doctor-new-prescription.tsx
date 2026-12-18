@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { MedicationAutocomplete } from "@/components/doctor/medication-autocomplete"
+import { PatientAutocomplete } from "@/components/doctor/patient-autocomplete"
 import { toast } from "sonner"
 import { useAuth } from "@/lib/auth-context"
 
@@ -43,6 +43,33 @@ interface DoctorNewPrescriptionProps {
     onPrescriptionCreated: () => void
 }
 
+function getTodayDateStr(): string {
+    const now = new Date()
+    const y = now.getFullYear()
+    const m = String(now.getMonth() + 1).padStart(2, "0")
+    const d = String(now.getDate()).padStart(2, "0")
+    return `${y}-${m}-${d}`
+}
+
+const WEEKDAYS_PT = [
+    "domingo",
+    "segunda-feira",
+    "terça-feira",
+    "quarta-feira",
+    "quinta-feira",
+    "sexta-feira",
+    "sábado",
+]
+
+function getWeeklyLabel(dateStr: string): string {
+    if (!dateStr || dateStr.length !== 10) return "Repetido 1x por semana a partir do início"
+    const [y, m, d] = dateStr.split("-").map(Number)
+    const dayIndex = new Date(y, m - 1, d).getDay()
+    const dayName = WEEKDAYS_PT[dayIndex]
+    const prefix = dayIndex === 0 || dayIndex === 6 ? "Todo" : "Toda"
+    return `${prefix} ${dayName}`
+}
+
 function createEmptyMedication(): MedicationForm {
     return {
         id: crypto.randomUUID(),
@@ -50,7 +77,7 @@ function createEmptyMedication(): MedicationForm {
         dosage: "",
         indication: "",
         notes: "",
-        start_date: "",
+        start_date: getTodayDateStr(),
         end_date: "",
         continuous_use: false,
         weekly: false,
@@ -224,24 +251,11 @@ export function DoctorNewPrescription({
                 <CardContent className="space-y-4">
                     <div className="space-y-2">
                         <Label>Paciente <span className="text-destructive">*</span></Label>
-                        <Select value={patientId} onValueChange={setPatientId}>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Selecione o paciente..." />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {patients.length === 0 ? (
-                                    <SelectItem value="__empty__" disabled>
-                                        Nenhum paciente cadastrado
-                                    </SelectItem>
-                                ) : (
-                                    patients.map((p) => (
-                                        <SelectItem key={p.id} value={String(p.id)}>
-                                            {p.name}
-                                        </SelectItem>
-                                    ))
-                                )}
-                            </SelectContent>
-                        </Select>
+                        <PatientAutocomplete
+                            patients={patients}
+                            value={patientId}
+                            onSelect={setPatientId}
+                        />
                     </div>
                 </CardContent>
             </Card>
@@ -330,6 +344,11 @@ export function DoctorNewPrescription({
 
                                         {med.continuous_use && (
                                             <span className="text-xs text-muted-foreground">Sem data de fim</span>
+                                        )}
+                                        {med.weekly && (
+                                            <span className="text-xs text-muted-foreground">
+                                                {med.continuous_use ? "· " : ""}{getWeeklyLabel(med.start_date)}
+                                            </span>
                                         )}
                                     </div>
 

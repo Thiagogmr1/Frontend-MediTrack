@@ -1,6 +1,7 @@
 'use client'
 
-import { Activity, Mail, Phone, MapPin, Instagram, Linkedin } from 'lucide-react'
+import { Mail, Phone, MapPin, Instagram, Linkedin } from 'lucide-react'
+import { BrandLogo } from '@/components/brand-logo'
 
 const footerLinks = {
   produto: [
@@ -41,11 +42,8 @@ export default function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 lg:gap-12">
           {/* Logo and Contact */}
           <div className="col-span-2">
-            <a href="#inicio" className="flex items-center gap-2 mb-6">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00897B] to-[#4DB6AC] flex items-center justify-center">
-                <Activity className="w-6 h-6 text-white" />
-              </div>
-              <span className="text-xl font-bold text-white">Elomedic</span>
+            <a href="#inicio" className="inline-flex items-center mb-6">
+              <BrandLogo size="md" textClassName="text-xl font-bold text-white" />
             </a>
             <p className="text-white/60 mb-6 max-w-xs">
               Transformando a adesão medicamentosa com tecnologia inteligente.

@@ -2,7 +2,8 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, Eye, EyeOff, Stethoscope } from "lucide-react"
+import { ArrowLeft, Eye, EyeOff } from "lucide-react"
+import { BrandLogo } from "@/components/brand-logo"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -53,9 +54,9 @@ export function DoctorAuthForm({ onBack }: { onBack: () => void }) {
         </Button>
 
         <Card className="border-2 border-border">
-          <CardHeader className="text-center">
-            <div className="mx-auto flex items-center justify-center w-12 h-12 rounded-xl bg-primary mb-3">
-              <Stethoscope className="w-6 h-6 text-primary-foreground" />
+          <CardHeader className="text-center space-y-2">
+            <div className="flex justify-center mb-2">
+              <BrandLogo size="md" textClassName="text-foreground" />
             </div>
             <CardTitle className="text-2xl text-foreground">
               {mode === "login" ? "Entrar como Médico" : "Cadastro de Médico"}

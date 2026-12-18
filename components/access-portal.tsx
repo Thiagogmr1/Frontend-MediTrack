@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import Image from "next/image"
+import { BrandLogo } from "@/components/brand-logo"
 import { Heart, Stethoscope, Pill, Shield, ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -26,10 +26,7 @@ export function AccessPortal() {
       {/* Header */}
       <header className="border-b border-border bg-card">
         <div className="mx-auto max-w-6xl flex items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-2">
-            <Image src="/logo.png" alt="Elomedic" width={36} height={36} className="rounded-lg" />
-            <span className="text-xl font-semibold text-foreground tracking-tight">Elomedic</span>
-          </div>
+          <BrandLogo size="md" textClassName="text-foreground" />
           <p className="text-sm text-muted-foreground hidden sm:block">
             Controle inteligente de medicamentos
           </p>
