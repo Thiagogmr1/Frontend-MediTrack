@@ -7,7 +7,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Badge } from "@/components/ui/badge"
@@ -933,7 +932,6 @@ function PrescriptionEditForm({
   token: string
   onSave: () => void
 }) {
-  const [notes, setNotes] = useState(prescription.notes ?? "")
   const [medications, setMedications] = useState<MedicationForm[]>(
     prescription.medications.map((m) => ({
       id: String(m.medication_id),
@@ -1019,7 +1017,7 @@ function PrescriptionEditForm({
     setLoading(true)
     try {
       const body = {
-        notes: notes || null,
+        notes: null,
         medications: medications.map((m) => ({
           name: m.name,
           dosage: m.dosage,
@@ -1058,16 +1056,6 @@ function PrescriptionEditForm({
 
   return (
     <div className="space-y-4">
-      <div className="space-y-2">
-        <Label>Observações gerais</Label>
-        <Textarea
-          placeholder="Instruções gerais da prescrição (opcional)"
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-          rows={2}
-        />
-      </div>
-
       <div className="space-y-3">
         {medications.map((med, medIndex) => {
           const isCollapsed = collapsedMeds.has(med.id)
@@ -1226,7 +1214,6 @@ function PrescriptionForm({
   token: string
   onSave: () => void
 }) {
-  const [prescriptionNotes, setPrescriptionNotes] = useState("")
   const [medications, setMedications] = useState<MedicationForm[]>([createEmptyMedication()])
   const [collapsedMeds, setCollapsedMeds] = useState<Set<string>>(new Set())
   const [loading, setLoading] = useState(false)
@@ -1317,7 +1304,7 @@ function PrescriptionForm({
       const body = {
         doctor_id: doctorId,
         patient_id: patientId,
-        notes: prescriptionNotes || null,
+        notes: null,
         medications: medications.map(({ id, ...med }) => ({
           ...med,
           end_date: med.continuous_use ? null : med.end_date,
@@ -1352,16 +1339,6 @@ function PrescriptionForm({
 
   return (
     <div className="space-y-4">
-      <div className="space-y-2">
-        <Label>Observações gerais</Label>
-        <Textarea
-          placeholder="Instruções gerais da prescrição (opcional)"
-          value={prescriptionNotes}
-          onChange={(e) => setPrescriptionNotes(e.target.value)}
-          rows={2}
-        />
-      </div>
-
       <div className="space-y-3">
         {medications.map((med, medIndex) => {
           const isCollapsed = collapsedMeds.has(med.id)

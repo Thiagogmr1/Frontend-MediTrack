@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { MedicationAutocomplete } from "@/components/doctor/medication-autocomplete"
 import { toast } from "sonner"
@@ -67,7 +66,6 @@ export function DoctorNewPrescription({
 }: DoctorNewPrescriptionProps) {
     const { user, token } = useAuth()
     const [patientId, setPatientId] = useState<string>("")
-    const [prescriptionNotes, setPrescriptionNotes] = useState("")
     const [medications, setMedications] = useState<MedicationForm[]>([createEmptyMedication()])
     const [collapsedMeds, setCollapsedMeds] = useState<Set<string>>(new Set())
     const [loading, setLoading] = useState(false)
@@ -169,7 +167,7 @@ export function DoctorNewPrescription({
             const body = {
                 doctor_id: user?.user_id,
                 patient_id: parseInt(patientId),
-                notes: prescriptionNotes || null,
+                notes: null,
                 medications: medications.map(({ id, ...med }) => ({
                     ...med,
                     end_date: med.continuous_use ? null : med.end_date,
@@ -244,16 +242,6 @@ export function DoctorNewPrescription({
                                 )}
                             </SelectContent>
                         </Select>
-                    </div>
-
-                    <div className="space-y-2">
-                        <Label>Observações gerais</Label>
-                        <Textarea
-                            placeholder="Instruções gerais da prescrição (opcional)"
-                            value={prescriptionNotes}
-                            onChange={(e) => setPrescriptionNotes(e.target.value)}
-                            rows={2}
-                        />
                     </div>
                 </CardContent>
             </Card>

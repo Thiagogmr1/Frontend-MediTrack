@@ -3,7 +3,7 @@
 import { useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/lib/auth-context"
-import { AccessPortal } from "@/components/access-portal"
+import { DoctorAuthForm } from "@/components/doctor-auth-form"
 
 export default function EntrarPage() {
     const { isAuthenticated, loading } = useAuth()
@@ -19,5 +19,5 @@ export default function EntrarPage() {
     // evitando "piscar" a tela de login pra quem já está logado
     if (loading || isAuthenticated) return null
 
-    return <AccessPortal />
+    return <DoctorAuthForm onBack={() => router.push("/")} />
 }
