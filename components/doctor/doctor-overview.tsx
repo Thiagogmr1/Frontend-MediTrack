@@ -1,12 +1,22 @@
 "use client"
 
-import { Users, TrendingUp, AlertTriangle, Award, Eye, UserPlus, FilePlus } from "lucide-react"
+import { Users, TrendingUp, AlertTriangle, Award, Eye, UserPlus, FilePlus, ArrowRight } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { useAuth } from "@/lib/auth-context"
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
+import {
+  BarChart,
+  Bar,
+  Cell,
+  ReferenceLine,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts"
 import type { Patient } from "./doctor-dashboard"
 
 interface DashboardOverview {
@@ -25,6 +35,8 @@ interface DoctorOverviewProps {
   onFilterPatients?: (filter: "all" | "high" | "medium" | "low") => void
 }
 
+const PRIORITY_LIMIT = 6
+
 export function DoctorOverview({
   overview,
   onSelectPatient,
@@ -36,6 +48,7 @@ export function DoctorOverview({
   if (!overview || !overview.patients) return null
 
   const sortedByPriority = [...overview.patients].sort((a, b) => a.adherence - b.adherence)
+  const priorityPatients = sortedByPriority.slice(0, PRIORITY_LIMIT)
 
   const chartData = sortedByPriority.slice(0, 10).map((p) => ({
     name: p.name.split(" ")[0],
@@ -43,8 +56,37 @@ export function DoctorOverview({
     adesao: p.adherence,
   }))
 
+  const totalCount = overview.patients.length
   const lowAdherenceCount = overview.patients.filter((p) => p.adherence < 50).length
+  const mediumAdherenceCount = overview.patients.filter((p) => p.adherence >= 50 && p.adherence < 80).length
   const highAdherenceCount = overview.patients.filter((p) => p.adherence >= 80).length
+
+  const distribution = [
+    {
+      key: "high" as const,
+      label: "Alta (≥ 80%)",
+      count: highAdherenceCount,
+      pct: totalCount > 0 ? Math.round((highAdherenceCount / totalCount) * 100) : 0,
+      barClass: "bg-success",
+      dotClass: "bg-success",
+    },
+    {
+      key: "medium" as const,
+      label: "Média (50–79%)",
+      count: mediumAdherenceCount,
+      pct: totalCount > 0 ? Math.round((mediumAdherenceCount / totalCount) * 100) : 0,
+      barClass: "bg-warning",
+      dotClass: "bg-warning",
+    },
+    {
+      key: "low" as const,
+      label: "Baixa (< 50%)",
+      count: lowAdherenceCount,
+      pct: totalCount > 0 ? Math.round((lowAdherenceCount / totalCount) * 100) : 0,
+      barClass: "bg-destructive",
+      dotClass: "bg-destructive",
+    },
+  ]
 
   function getAdherenceColor(adherence: number) {
     if (adherence >= 80) return "text-success"
@@ -58,8 +100,15 @@ export function DoctorOverview({
     return "bg-destructive"
   }
 
+  function getBarFill(adherence: number) {
+    if (adherence >= 80) return "var(--success)"
+    if (adherence >= 50) return "var(--warning)"
+    return "var(--destructive)"
+  }
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 pb-8">
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-foreground tracking-tight">
@@ -131,7 +180,7 @@ export function DoctorOverview({
               </div>
               <div>
                 <p className="text-2xl font-bold text-foreground">{lowAdherenceCount}</p>
-                <p className="text-xs text-muted-foreground">Baixa adesão</p>
+                <p className="text-xs text-muted-foreground">Baixa adesão (&lt; 50%)</p>
               </div>
             </div>
           </CardContent>
@@ -148,14 +197,14 @@ export function DoctorOverview({
               </div>
               <div>
                 <p className="text-2xl font-bold text-foreground">{highAdherenceCount}</p>
-                <p className="text-xs text-muted-foreground">Alta adesão</p>
+                <p className="text-xs text-muted-foreground">Alta adesão (≥ 80%)</p>
               </div>
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {overview.patients.length === 0 ? (
+      {totalCount === 0 ? (
         <Card>
           <CardContent className="py-12 flex flex-col items-center text-center gap-3">
             <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
@@ -177,50 +226,115 @@ export function DoctorOverview({
         </Card>
       ) : (
         <>
-          {/* Chart */}
-          <Card>
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between gap-2">
-                <CardTitle className="text-base text-foreground">Adesão por Paciente</CardTitle>
-                {overview.patients.length > 10 && (
-                  <span className="text-xs text-muted-foreground">
-                    10 pacientes com menor adesão
-                  </span>
-                )}
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="h-52">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-                    <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                    <YAxis domain={[0, 100]} tick={{ fontSize: 12 }} />
-                    <Tooltip
-                      labelFormatter={(_, payload) => payload?.[0]?.payload?.fullName ?? ""}
-                      formatter={(value: number) => [`${value}%`, "Adesão"]}
-                      contentStyle={{
-                        backgroundColor: "var(--card)",
-                        border: "1px solid var(--border)",
-                        borderRadius: "8px",
-                        fontSize: "12px",
-                      }}
-                    />
-                    <Bar dataKey="adesao" fill="var(--primary)" radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </CardContent>
-          </Card>
+          {/* Gráfico + Distribuição da Carteira */}
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-6 items-stretch">
+            <Card className="min-w-0">
+              <CardHeader className="pb-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <CardTitle className="text-base text-foreground">Adesão por Paciente</CardTitle>
+                    {totalCount > 10 && (
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        10 pacientes com menor adesão
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <span className="inline-block w-4 border-t border-dashed border-muted-foreground/70" />
+                    Meta: 80%
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="h-56">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={chartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" className="stroke-border" vertical={false} />
+                      <XAxis dataKey="name" tick={{ fontSize: 12 }} />
+                      <YAxis domain={[0, 100]} tick={{ fontSize: 12 }} tickFormatter={(v) => `${v}%`} />
+                      <Tooltip
+                        labelFormatter={(_, payload) => payload?.[0]?.payload?.fullName ?? ""}
+                        formatter={(value: number) => [`${value}%`, "Adesão"]}
+                        contentStyle={{
+                          backgroundColor: "var(--card)",
+                          border: "1px solid var(--border)",
+                          borderRadius: "8px",
+                          fontSize: "12px",
+                        }}
+                      />
+                      <ReferenceLine
+                        y={80}
+                        stroke="var(--muted-foreground)"
+                        strokeDasharray="4 4"
+                        strokeOpacity={0.6}
+                      />
+                      <Bar dataKey="adesao" radius={[4, 4, 0, 0]} maxBarSize={44}>
+                        {chartData.map((entry, idx) => (
+                          <Cell key={`bar-${idx}`} fill={getBarFill(entry.adesao)} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </CardContent>
+            </Card>
 
-          {/* Patient List */}
+            <Card className="flex flex-col">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base text-foreground">Resumo de Adesão</CardTitle>
+                <p className="text-xs text-muted-foreground">
+                  Clique em uma faixa para filtrar
+                </p>
+              </CardHeader>
+              <CardContent className="flex-1 flex flex-col justify-center gap-4">
+                {distribution.map((item) => (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => onFilterPatients?.(item.key)}
+                    className="w-full text-left group space-y-1.5 rounded-lg p-2 -mx-2 hover:bg-muted/60 transition-colors"
+                  >
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="flex items-center gap-2 font-medium text-foreground">
+                        <span className={`w-2 h-2 rounded-full ${item.dotClass}`} />
+                        {item.label}
+                      </span>
+                      <span className="text-muted-foreground">
+                        <strong className="text-foreground font-semibold">{item.count}</strong> ({item.pct}%)
+                      </span>
+                    </div>
+                    <Progress
+                      value={item.pct}
+                      className="h-2 bg-muted"
+                      indicatorClassName={item.barClass}
+                    />
+                  </button>
+                ))}
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Pacientes Prioritários */}
           <Card>
             <CardHeader className="pb-2">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                <CardTitle className="text-base text-foreground">Lista de Pacientes</CardTitle>
-                <span className="text-xs text-muted-foreground">
-                  Ordenado da menor para a maior adesão
-                </span>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                  <CardTitle className="text-base text-foreground">Pacientes Prioritários</CardTitle>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Ordenado da menor para a maior adesão
+                  </p>
+                </div>
+                {onFilterPatients && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="gap-1 text-primary self-start sm:self-auto px-2"
+                    onClick={() => onFilterPatients("all")}
+                  >
+                    Ver todos ({totalCount})
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Button>
+                )}
               </div>
             </CardHeader>
             <CardContent>
@@ -237,7 +351,7 @@ export function DoctorOverview({
                     </tr>
                   </thead>
                   <tbody>
-                    {sortedByPriority.map((patient) => (
+                    {priorityPatients.map((patient) => (
                       <tr
                         key={patient.patient_id}
                         onClick={() => onSelectPatient(patient)}
@@ -289,7 +403,7 @@ export function DoctorOverview({
 
               {/* Mobile cards */}
               <div className="md:hidden flex flex-col gap-3">
-                {sortedByPriority.map((patient) => (
+                {priorityPatients.map((patient) => (
                   <div
                     key={patient.patient_id}
                     className="flex items-center justify-between p-3 rounded-lg border border-border cursor-pointer hover:bg-muted/50 transition-colors"
