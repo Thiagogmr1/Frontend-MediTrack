@@ -45,7 +45,7 @@ export default function CTASection() {
 
             <p className="text-white/80 text-lg max-w-2xl mx-auto mb-10 text-pretty">
               Junte-se a profissionais de saúde que já estão 
-              revolucionando a adesão medicamentosa com o MediTrack.
+              revolucionando a adesão medicamentosa com o Elomedic.
             </p>
 
             <div className="flex justify-center">

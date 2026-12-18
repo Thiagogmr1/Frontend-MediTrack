@@ -8,7 +8,7 @@ import './globals.css'
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
 
 export const metadata: Metadata = {
-  title: 'MediTrack - Controle de Medicamentos',
+  title: 'Elomedic - Controle de Medicamentos',
   description: 'Plataforma de adesao medicamentosa para pacientes e medicos',
   icons: {
     icon: '/logo.png',

@@ -53,7 +53,7 @@ export default function DifferentialsSection() {
             transition={{ delay: 0.1 }}
             className="text-3xl lg:text-4xl font-bold text-[#003B46] mb-4 text-balance"
           >
-            Por que escolher o MediTrack?
+            Por que escolher o Elomedic?
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}

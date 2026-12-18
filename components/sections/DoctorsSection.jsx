@@ -188,7 +188,7 @@ export default function DoctorsSection() {
               Acompanhe seus pacientes como nunca antes
             </h2>
             <p className="text-[#6B7280] mb-8 text-pretty">
-              O MediTrack oferece ferramentas poderosas para que você tenha controle total 
+              O Elomedic oferece ferramentas poderosas para que você tenha controle total 
               sobre a adesão medicamentosa dos seus pacientes, economizando tempo e 
               melhorando resultados clínicos.
             </p>

@@ -18,9 +18,9 @@ import {
 } from 'lucide-react'
 
 export const metadata = {
-    title: 'Política de Privacidade | MediTrack',
+    title: 'Política de Privacidade | Elomedic',
     description:
-        'Como a MediTrack Saúde Digital Ltda. coleta, usa e protege seus dados pessoais e de saúde, em conformidade com a LGPD (Lei nº 13.709/2018).',
+        'Como a Elomedic Saúde Digital Ltda. coleta, usa e protege seus dados pessoais e de saúde, em conformidade com a LGPD (Lei nº 13.709/2018).',
 }
 
 // TODO: definir a data oficial de última atualização antes de publicar
@@ -76,7 +76,7 @@ export default function PoliticaDePrivacidadePage() {
                         Política de Privacidade
                     </h1>
                     <p className="text-white/70 max-w-2xl text-pretty">
-                        Como a MediTrack Saúde Digital Ltda. cuida dos seus dados pessoais e de saúde ao
+                        Como a Elomedic Saúde Digital Ltda. cuida dos seus dados pessoais e de saúde ao
                         utilizar nossa plataforma.
                     </p>
                     <div className="flex flex-wrap gap-x-6 gap-y-1 mt-6 text-sm text-white/60">
@@ -114,12 +114,12 @@ export default function PoliticaDePrivacidadePage() {
                     <div className="mb-12 p-6 rounded-2xl bg-[#F0F7F6] border border-[#4DB6AC]/20">
                         <p className="text-slate-700 leading-relaxed">
                             Olá! Antes de começar, leia com atenção. Esta Política explica, de forma clara e
-                            objetiva, como a MediTrack Saúde Digital Ltda. cuida dos seus dados pessoais quando
+                            objetiva, como a Elomedic Saúde Digital Ltda. cuida dos seus dados pessoais quando
                             você utiliza nossa plataforma. Aqui você vai entender quais dados coletamos, por que
                             os usamos e como os protegemos.
                         </p>
                         <p className="text-slate-700 leading-relaxed mt-3">
-                            A MediTrack foi desenvolvida para ajudar pacientes a seguirem seus tratamentos com
+                            A Elomedic foi desenvolvida para ajudar pacientes a seguirem seus tratamentos com
                             mais facilidade e segurança. Por isso, levamos a proteção das suas informações muito
                             a sério, especialmente porque lidamos com dados de saúde, que a lei considera{' '}
                             <strong className="text-[#003B46]">dados sensíveis</strong>.
@@ -130,7 +130,7 @@ export default function PoliticaDePrivacidadePage() {
                         {/* 01 - Quem somos */}
                         <Section id="quem-somos" number="01" title="Quem somos" icon={Building2}>
                             <p>
-                                Somos a MediTrack Saúde Digital Ltda., responsável pela plataforma MediTrack —
+                                Somos a Elomedic Saúde Digital Ltda., responsável pela plataforma Elomedic —
                                 aplicativo e sistema web voltados ao monitoramento da adesão medicamentosa e ao
                                 acompanhamento do tratamento de saúde.
                             </p>
@@ -160,7 +160,7 @@ export default function PoliticaDePrivacidadePage() {
                                             Dados de saúde — dados sensíveis
                                         </h3>
                                         <p className="text-amber-800/90 text-sm mb-3">
-                                            Esses dados são protegidos com cuidado redobrado pela LGPD e pela MediTrack.
+                                            Esses dados são protegidos com cuidado redobrado pela LGPD e pela Elomedic.
                                         </p>
                                         <ul className="list-disc pl-5 space-y-1.5 text-amber-900/90 text-sm">
                                             <li>Medicamentos prescritos, dosagens e horários de administração</li>
@@ -201,7 +201,7 @@ export default function PoliticaDePrivacidadePage() {
                         >
                             <p>
                                 A LGPD exige que toda empresa tenha uma justificativa legal para usar seus dados.
-                                No caso da MediTrack:
+                                No caso da Elomedic:
                             </p>
                             <ul className="list-disc pl-5 space-y-2 text-slate-600">
                                 <li>
@@ -239,7 +239,7 @@ export default function PoliticaDePrivacidadePage() {
                                         <h3 className="font-semibold text-[#003B46]">Tocar em <strong>Aceito</strong></h3>
                                     </div>
                                     <p className="text-sm text-slate-600">
-                                        Você autoriza a MediTrack a tratar seus dados pessoais e seus dados de saúde
+                                        Você autoriza a Elomedic a tratar seus dados pessoais e seus dados de saúde
                                         conforme descrito nesta Política, para as finalidades do seu acompanhamento
                                         terapêutico.
                                     </p>
@@ -251,7 +251,7 @@ export default function PoliticaDePrivacidadePage() {
                                     </div>
                                     <p className="text-sm text-slate-600">
                                         Você não autoriza o tratamento dos seus dados. Nesse caso, não será possível
-                                        utilizar as funcionalidades da plataforma MediTrack que dependem dessas
+                                        utilizar as funcionalidades da plataforma Elomedic que dependem dessas
                                         informações.
                                     </p>
                                 </div>
@@ -274,7 +274,7 @@ export default function PoliticaDePrivacidadePage() {
                                 <li>Seu médico responsável — para acompanhar seu tratamento</li>
                                 {/* <li>Cuidador autorizado por você — com acesso restrito ao seu calendário de adesão</li> */}
                                 <li>
-                                    Equipe técnica da MediTrack — somente quando necessário para o funcionamento e a
+                                    Equipe técnica da Elomedic — somente quando necessário para o funcionamento e a
                                     segurança da plataforma, com sigilo garantido
                                 </li>
                             </ul>
@@ -323,7 +323,7 @@ export default function PoliticaDePrivacidadePage() {
                             <div className="mt-5 p-5 rounded-xl bg-[#003B46] text-white">
                                 <p className="text-sm text-white/80 mb-1">
                                     Para exercer qualquer um desses direitos, entre em contato conosco pelo canal
-                                    oficial da MediTrack.
+                                    oficial da Elomedic.
                                 </p>
                                 <p className="font-medium text-[#4DB6AC]">Canal de contato: {CONTACT_CHANNEL}</p>
                             </div> 
@@ -332,7 +332,7 @@ export default function PoliticaDePrivacidadePage() {
                         {/* 09 - Cookies */}
                         <Section id="cookies" number="09" title="Cookies" icon={Cookie}>
                             <p>
-                                A plataforma web da MediTrack utiliza apenas cookies essenciais de sessão,
+                                A plataforma web da Elomedic utiliza apenas cookies essenciais de sessão,
                                 necessários para manter você autenticado(a) durante o uso. Esses cookies não
                                 armazenam dados de saúde e não são utilizados para fins publicitários.
                             </p>
@@ -367,7 +367,7 @@ export default function PoliticaDePrivacidadePage() {
                             Esta Política foi elaborada em conformidade com a Lei nº 13.709/2018 (Lei Geral de
                             Proteção de Dados Pessoais — LGPD).
                         </p>
-                        <p>MediTrack Saúde Digital Ltda. | Anápolis, Goiás | 2026</p>
+                        <p>Elomedic Saúde Digital Ltda. | Anápolis, Goiás | 2026</p>
                     </div>
                 </article>
             </div>

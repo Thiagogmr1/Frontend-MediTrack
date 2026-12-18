@@ -11,7 +11,7 @@ const testimonials = [
     location: 'Anápolis, GO',
     image: 'MC',
     rating: 5,
-    text: 'O MediTrack revolucionou a forma como acompanho meus pacientes. A taxa de adesão aumentou significativamente e consigo intervir mais rapidamente quando necessário.',
+    text: 'O Elomedic revolucionou a forma como acompanho meus pacientes. A taxa de adesão aumentou significativamente e consigo intervir mais rapidamente quando necessário.',
   },
   {
     name: 'Roberto Almeida',
@@ -27,7 +27,7 @@ const testimonials = [
     location: 'Anápolis, GO',
     image: 'FS',
     rating: 5,
-    text: 'Como cuidadora da minha mãe, o MediTrack me dá tranquilidade. Mesmo à distância, consigo acompanhar se ela está tomando os medicamentos corretamente.',
+    text: 'Como cuidadora da minha mãe, o Elomedic me dá tranquilidade. Mesmo à distância, consigo acompanhar se ela está tomando os medicamentos corretamente.',
   },
 ]
 

@@ -27,8 +27,8 @@ export function AccessPortal() {
       <header className="border-b border-border bg-card">
         <div className="mx-auto max-w-6xl flex items-center justify-between px-6 py-4">
           <div className="flex items-center gap-2">
-            <Image src="/logo.png" alt="MediTrack" width={36} height={36} className="rounded-lg" />
-            <span className="text-xl font-semibold text-foreground tracking-tight">MediTrack</span>
+            <Image src="/logo.png" alt="Elomedic" width={36} height={36} className="rounded-lg" />
+            <span className="text-xl font-semibold text-foreground tracking-tight">Elomedic</span>
           </div>
           <p className="text-sm text-muted-foreground hidden sm:block">
             Controle inteligente de medicamentos
@@ -128,7 +128,7 @@ export function AccessPortal() {
       {/* Footer */}
       <footer className="border-t border-border py-4 text-center">
         <p className="text-xs text-muted-foreground">
-          MediTrack - Plataforma de Adesao Medicamentosa
+          Elomedic - Plataforma de Adesao Medicamentosa
         </p>
       </footer>
     </div>

@@ -44,13 +44,13 @@ export default function Navbar() {
           <a href="#inicio" className="flex items-center gap-2">
             <Image
               src="/logo.png"
-              alt="MediTrack"
+              alt="Elomedic"
               width={32}
               height={32}
               className="rounded-lg"
             />
             <span className="text-xl font-bold text-[#003B46]">
-              MediTrack
+              Elomedic
             </span>
           </a>
 

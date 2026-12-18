@@ -107,7 +107,7 @@ export default function ProblemSection() {
             transition={{ delay: 0.8 }}
             className="text-3xl lg:text-4xl font-bold text-[#003B46] text-balance"
           >
-            MediTrack resolve tudo isso
+            Elomedic resolve tudo isso
           </motion.h2>
         </div>
 

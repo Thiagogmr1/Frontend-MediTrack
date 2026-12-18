@@ -45,15 +45,15 @@ export default function Footer() {
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00897B] to-[#4DB6AC] flex items-center justify-center">
                 <Activity className="w-6 h-6 text-white" />
               </div>
-              <span className="text-xl font-bold text-white">MediTrack</span>
+              <span className="text-xl font-bold text-white">Elomedic</span>
             </a>
             <p className="text-white/60 mb-6 max-w-xs">
               Transformando a adesão medicamentosa com tecnologia inteligente.
             </p>
             <div className="space-y-3">
-              <a href="mailto:meditracksaudedigital@gmail.com" className="flex items-center gap-3 text-white/60 hover:text-[#4DB6AC] transition-colors">
+              <a href="mailto:elomedicsaude@gmail.com" className="flex items-center gap-3 text-white/60 hover:text-[#4DB6AC] transition-colors">
                 <Mail className="w-5 h-5" />
-                meditracksaudedigital@gmail.com
+                elomedicsaude@gmail.com
               </a>
               <a href="tel:+5562999356087" className="flex items-center gap-3 text-white/60 hover:text-[#4DB6AC] transition-colors">
                 <Phone className="w-5 h-5" />
@@ -123,7 +123,7 @@ export default function Footer() {
         {/* Bottom */}
         <div className="mt-12 pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-white/40 text-sm">
-            © {new Date().getFullYear()} MediTrack. Todos os direitos reservados.
+            © {new Date().getFullYear()} Elomedic. Todos os direitos reservados.
           </p>
           <div className="flex items-center gap-4">
             {socialLinks.map((social) =>

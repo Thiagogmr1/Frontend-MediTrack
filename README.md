@@ -1,8 +1,8 @@
-# MediTrack — Frontend
+# Elomedic — Frontend
 
 > Plataforma web de adesão medicamentosa com lembretes automáticos via WhatsApp.
 
-MediTrack é um sistema voltado para médicos e pacientes que automatiza o acompanhamento da adesão ao tratamento medicamentoso. O médico cadastra pacientes e prescreve medicamentos com horários definidos; o sistema envia lembretes automáticos via WhatsApp e registra as confirmações em tempo real no dashboard.
+Elomedic é um sistema voltado para médicos e pacientes que automatiza o acompanhamento da adesão ao tratamento medicamentoso. O médico cadastra pacientes e prescreve medicamentos com horários definidos; o sistema envia lembretes automáticos via WhatsApp e registra as confirmações em tempo real no dashboard.
 
 ---
 
@@ -23,7 +23,7 @@ MediTrack é um sistema voltado para médicos e pacientes que automatiza o acomp
 
 ## Visão geral
 
-O frontend do MediTrack é construído com **Next.js 14 (App Router)** e **TypeScript**, utilizando **Tailwind CSS** e componentes **shadcn/ui** para uma interface limpa, responsiva e acessível.
+O frontend do Elomedic é construído com **Next.js 14 (App Router)** e **TypeScript**, utilizando **Tailwind CSS** e componentes **shadcn/ui** para uma interface limpa, responsiva e acessível.
 
 A aplicação serve dois perfis de usuário com dashboards distintos:
 
@@ -74,7 +74,7 @@ A aplicação serve dois perfis de usuário com dashboards distintos:
 ## Estrutura do projeto
 
 ```
-frontend-meditrack/
+frontend-elomedic/
 ├── app/                        # App Router (Next.js 14)
 │   ├── layout.tsx              # Layout raiz
 │   └── page.tsx                # Entrada da aplicação
@@ -105,7 +105,7 @@ frontend-meditrack/
 
 - Node.js 18+
 - npm ou yarn
-- Backend do MediTrack em execução (local ou Railway)
+- Backend do Elomedic em execução (local ou Railway)
 
 ---
 
@@ -113,8 +113,8 @@ frontend-meditrack/
 
 ```bash
 # Clone o repositório
-git clone https://github.com/seu-usuario/Frontend-MediTrack.git
-cd Frontend-MediTrack
+git clone https://github.com/seu-usuario/Frontend-Elomedic.git
+cd Frontend-Elomedic
 
 # Instale as dependências
 npm install

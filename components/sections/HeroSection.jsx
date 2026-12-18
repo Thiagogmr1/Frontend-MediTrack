@@ -57,7 +57,7 @@ export default function HeroSection() {
               transition={{ delay: 0.4 }}
               className="mt-6 text-lg text-[#6B7280] max-w-xl mx-auto lg:mx-0 text-pretty"
             >
-              O MediTrack conecta pacientes, médicos e cuidadores em uma plataforma moderna 
+              O Elomedic conecta pacientes, médicos e cuidadores em uma plataforma moderna 
               de acompanhamento medicamentoso e telemedicina.
             </motion.p>
 
