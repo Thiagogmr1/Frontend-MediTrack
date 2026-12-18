@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useRef, useEffect, useMemo } from "react"
-import { X } from "lucide-react"
+import { CheckCircle2, X } from "lucide-react"
 import { Input } from "@/components/ui/input"
 
 export interface PatientOption {
@@ -133,8 +133,15 @@ export function PatientAutocomplete({
                 onFocus={() => setOpen(true)}
                 onKeyDown={handleKeyDown}
                 autoComplete="off"
-                className={query ? "pr-9" : undefined}
+                className={value ? "pr-14" : query ? "pr-9" : undefined}
             />
+
+            {value && (
+                <CheckCircle2
+                    aria-label="Paciente selecionado"
+                    className="absolute right-8 top-1/2 -translate-y-1/2 w-4 h-4 text-success pointer-events-none"
+                />
+            )}
 
             {query && (
                 <button

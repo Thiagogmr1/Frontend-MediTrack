@@ -1,8 +1,8 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
-import Image from "next/image"
-import { Users, LayoutDashboard, LogOut, Menu, X, UserPlus, FilePlus,} from "lucide-react"
+import { Users, LayoutDashboard, LogOut, Menu, X, UserPlus, FilePlus } from "lucide-react"
+import { BrandLogo } from "@/components/brand-logo"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/lib/auth-context"
 import { DoctorOverview } from "./doctor-overview"
@@ -40,6 +40,8 @@ interface DashboardOverview {
 export function DoctorDashboard() {
   const { user, token, logout, loading: authLoading } = useAuth()
   const [view, setView] = useState<View>("overview")
+  const [previousView, setPreviousView] = useState<"overview" | "patients">("overview")
+  const [patientsFilter, setPatientsFilter] = useState<"all" | "high" | "medium" | "low">("all")
   const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [overview, setOverview] = useState<DashboardOverview | null>(null)
@@ -83,14 +85,44 @@ export function DoctorDashboard() {
   }, [authLoading, user, token, fetchOverview, fetchAllPatients])
 
   function openPatient(patient: Patient) {
+    if (view === "overview" || view === "patients") {
+      setPreviousView(view)
+    }
     setSelectedPatient(patient)
     setView("patient-detail")
   }
 
+  function openPatientsWithFilter(filter: "all" | "high" | "medium" | "low" = "all") {
+    setPatientsFilter(filter)
+    setSelectedPatient(null)
+    setView("patients")
+  }
+
   if (authLoading || loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <p className="text-muted-foreground">Carregando...</p>
+      <div className="min-h-screen bg-background flex">
+        <aside className="hidden md:flex fixed left-0 top-0 h-screen w-64 flex-col bg-sidebar border-r border-sidebar-border">
+          <div className="flex items-center px-6 py-5 border-b border-sidebar-border">
+            <BrandLogo size="sm" textClassName="text-sidebar-foreground" />
+          </div>
+          <div className="flex-1 px-3 py-4 space-y-2">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-10 rounded-lg bg-sidebar-accent/40 animate-pulse" />
+            ))}
+          </div>
+        </aside>
+        <main className="flex-1 md:ml-64 p-6 md:p-8 max-w-6xl mx-auto w-full space-y-6">
+          <div className="space-y-2">
+            <div className="h-7 w-48 rounded-md bg-muted animate-pulse" />
+            <div className="h-4 w-72 rounded-md bg-muted animate-pulse" />
+          </div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-24 rounded-xl bg-card border border-border animate-pulse" />
+            ))}
+          </div>
+          <div className="h-64 rounded-xl bg-card border border-border animate-pulse" />
+        </main>
       </div>
     )
   }
@@ -99,50 +131,49 @@ export function DoctorDashboard() {
     <div className="min-h-screen bg-background flex">
       {/* Sidebar - Desktop */}
       <aside className="hidden md:flex fixed left-0 top-0 h-screen w-64 flex-col bg-sidebar border-r border-sidebar-border">
-        <div className="flex items-center gap-2 px-6 py-5 border-b border-sidebar-border">
-          <Image src="/logo.png" alt="Elomedic" width={32} height={32} className="rounded-lg" />
-          <span className="text-lg font-semibold text-sidebar-foreground tracking-tight">Elomedic</span>
+        <div className="flex items-center px-6 py-5 border-b border-sidebar-border">
+          <BrandLogo size="sm" textClassName="text-sidebar-foreground" />
         </div>
 
         <nav className="flex-1 flex flex-col gap-1 px-3 py-4">
           <button
             onClick={() => { setView("overview"); setSelectedPatient(null) }}
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${view === "overview"
-                ? "bg-sidebar-accent text-sidebar-primary"
-                : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${view === "overview"
+                ? "bg-sidebar-accent text-sidebar-foreground font-semibold"
+                : "text-sidebar-foreground/75 font-medium hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
               }`}
           >
-            <LayoutDashboard className="w-4 h-4" />
+            <LayoutDashboard className={`w-4 h-4 ${view === "overview" ? "text-[#4DB6AC]" : ""}`} />
             Painel
           </button>
           <button
-            onClick={() => { setView("patients"); setSelectedPatient(null) }}
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${view === "patients" || view === "patient-detail"
-                ? "bg-sidebar-accent text-sidebar-primary"
-                : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+            onClick={() => openPatientsWithFilter("all")}
+            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${view === "patients" || view === "patient-detail"
+                ? "bg-sidebar-accent text-sidebar-foreground font-semibold"
+                : "text-sidebar-foreground/75 font-medium hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
               }`}
           >
-            <Users className="w-4 h-4" />
+            <Users className={`w-4 h-4 ${view === "patients" || view === "patient-detail" ? "text-[#4DB6AC]" : ""}`} />
             Pacientes
           </button>
           <button
             onClick={() => { setView("add-patient"); setSelectedPatient(null) }}
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${view === "add-patient"
-                ? "bg-sidebar-accent text-sidebar-primary"
-                : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${view === "add-patient"
+                ? "bg-sidebar-accent text-sidebar-foreground font-semibold"
+                : "text-sidebar-foreground/75 font-medium hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
               }`}
           >
-            <UserPlus className="w-4 h-4" />
+            <UserPlus className={`w-4 h-4 ${view === "add-patient" ? "text-[#4DB6AC]" : ""}`} />
             Cadastrar Paciente
           </button>
           <button
             onClick={() => { setView("new-prescription"); setSelectedPatient(null) }}
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${view === "new-prescription"
-                ? "bg-sidebar-accent text-sidebar-primary"
-                : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${view === "new-prescription"
+                ? "bg-sidebar-accent text-sidebar-foreground font-semibold"
+                : "text-sidebar-foreground/75 font-medium hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
               }`}
           >
-            <FilePlus className="w-4 h-4" />
+            <FilePlus className={`w-4 h-4 ${view === "new-prescription" ? "text-[#4DB6AC]" : ""}`} />
             Nova Prescrição
           </button>
         </nav>
@@ -171,10 +202,7 @@ export function DoctorDashboard() {
       {/* Mobile Header */}
       <div className="md:hidden fixed top-0 left-0 right-0 z-50 bg-card border-b border-border">
         <div className="flex items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2">
-            <Image src="/logo.png" alt="Elomedic" width={32} height={32} className="rounded-lg" />
-            <span className="font-semibold text-foreground">Elomedic</span>
-          </div>
+          <BrandLogo size="sm" textClassName="text-base text-foreground" />
           <Button
             variant="ghost"
             size="icon"
@@ -194,7 +222,7 @@ export function DoctorDashboard() {
               Painel
             </button>
             <button
-              onClick={() => { setView("patients"); setSelectedPatient(null); setMobileMenuOpen(false) }}
+              onClick={() => { openPatientsWithFilter("all"); setMobileMenuOpen(false) }}
               className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:bg-muted"
             >
               <Users className="w-4 h-4" />
@@ -233,18 +261,23 @@ export function DoctorDashboard() {
             <DoctorOverview
               overview={overview}
               onSelectPatient={openPatient}
+              onAddPatient={() => setView("add-patient")}
+              onNewPrescription={() => setView("new-prescription")}
+              onFilterPatients={openPatientsWithFilter}
             />
           )}
           {view === "patients" && overview && (
             <DoctorPatientsList
               patients={overview.patients}
+              initialFilter={patientsFilter}
               onSelectPatient={openPatient}
+              onAddPatient={() => setView("add-patient")}
             />
           )}
           {view === "patient-detail" && selectedPatient && (
             <DoctorPatientDetail
               patient={selectedPatient}
-              onBack={() => { setView("overview"); setSelectedPatient(null) }}
+              onBack={() => { setView(previousView); setSelectedPatient(null) }}
             />
           )}
           {view === "add-patient" && (

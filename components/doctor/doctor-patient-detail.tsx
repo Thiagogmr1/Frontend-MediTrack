@@ -99,6 +99,33 @@ interface PrescriptionDetail {
 // HELPERS
 // ─────────────────────────────────────────────────────────────
 
+function getTodayDateStr(): string {
+  const now = new Date()
+  const y = now.getFullYear()
+  const m = String(now.getMonth() + 1).padStart(2, "0")
+  const d = String(now.getDate()).padStart(2, "0")
+  return `${y}-${m}-${d}`
+}
+
+const WEEKDAYS_PT = [
+  "domingo",
+  "segunda-feira",
+  "terça-feira",
+  "quarta-feira",
+  "quinta-feira",
+  "sexta-feira",
+  "sábado",
+]
+
+function getWeeklyLabel(dateStr: string): string {
+  if (!dateStr || dateStr.length !== 10) return "Repetido 1x por semana a partir do início"
+  const [y, m, d] = dateStr.split("-").map(Number)
+  const dayIndex = new Date(y, m - 1, d).getDay()
+  const dayName = WEEKDAYS_PT[dayIndex]
+  const prefix = dayIndex === 0 || dayIndex === 6 ? "Todo" : "Toda"
+  return `${prefix} ${dayName}`
+}
+
 function createEmptyMedication(): MedicationForm {
   return {
     id: crypto.randomUUID(),
@@ -106,7 +133,7 @@ function createEmptyMedication(): MedicationForm {
     dosage: "",
     indication: "",
     notes: "",
-    start_date: "",
+    start_date: getTodayDateStr(),
     end_date: "",
     continuous_use: false,
     weekly: false,
@@ -218,8 +245,26 @@ export function DoctorPatientDetail({ patient, onBack }: DoctorPatientDetailProp
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <p className="text-muted-foreground">Carregando...</p>
+      <div className="flex flex-col gap-6">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="w-9 h-9 rounded-md bg-muted animate-pulse" />
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-full bg-muted animate-pulse" />
+              <div className="space-y-2">
+                <div className="h-5 w-44 rounded bg-muted animate-pulse" />
+                <div className="h-3.5 w-36 rounded bg-muted animate-pulse" />
+              </div>
+            </div>
+          </div>
+          <div className="h-9 w-28 rounded-md bg-muted animate-pulse" />
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="h-24 rounded-xl bg-card border border-border animate-pulse" />
+          ))}
+        </div>
+        <div className="h-64 rounded-xl bg-card border border-border animate-pulse" />
       </div>
     )
   }
@@ -240,9 +285,18 @@ export function DoctorPatientDetail({ patient, onBack }: DoctorPatientDetailProp
             </div>
             <div>
               <h1 className="text-xl font-bold text-foreground">{dashboard.patient_name}</h1>
-              <p className="text-sm text-muted-foreground">
-                {dashboard.patient_age ? `${dashboard.patient_age} anos` : "Idade não informada"}
-              </p>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-muted-foreground mt-0.5">
+                <span>
+                  {dashboard.patient_age ? `${dashboard.patient_age} anos` : "Idade não informada"}
+                </span>
+                {dashboard.patient_phone && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <span aria-hidden="true">·</span>
+                    <Phone className="w-3.5 h-3.5" />
+                    {`(${dashboard.patient_phone.slice(0, 2)}) ${dashboard.patient_phone.slice(2)}`}
+                  </span>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -274,16 +328,6 @@ export function DoctorPatientDetail({ patient, onBack }: DoctorPatientDetailProp
           </DialogContent>
         </Dialog>
       </div>
-
-      {/* Patient Info */}
-      {dashboard.patient_phone && (
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Phone className="w-3.5 h-3.5" />
-          <span>
-            {`(${dashboard.patient_phone.slice(0, 2)}) ${dashboard.patient_phone.slice(2)}`}
-          </span>
-        </div>
-      )}
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -434,8 +478,8 @@ export function DoctorPatientDetail({ patient, onBack }: DoctorPatientDetailProp
                 </div>
                 <div className="flex items-center gap-3 flex-wrap">
                   {[
-                    { label: "100%", color: "bg-[#1D9E75]" },
-                    { label: "50–99%", color: "bg-[#EF9F27]" },
+                    { label: "100%", color: "bg-success" },
+                    { label: "50–99%", color: "bg-warning" },
                     { label: "<50%", color: "bg-destructive" },
                     { label: "Sem dados", color: "bg-muted border border-border/60" },
                   ].map((item) => (
@@ -447,37 +491,48 @@ export function DoctorPatientDetail({ patient, onBack }: DoctorPatientDetailProp
                 </div>
               </div>
             </CardHeader>
-            <CardContent className="space-y-4">
-              {annualCalendar.map((m) => (
-                <div key={`${m.year}-${m.month}`} className="flex items-start gap-4">
-                  <div className="w-10 shrink-0 pt-1">
-                    <p className="text-xs font-semibold text-foreground">{MONTHS_SHORT[m.month]}</p>
-                    <p className="text-[10px] text-muted-foreground mt-0.5">{m.year}</p>
-                  </div>
-                  <div className="flex items-center gap-1 flex-1">
-                    {m.days.map((day) => {
-                      let bg = "bg-muted border border-border/50"
-                      if (day.percentage === 100) bg = "bg-[#1D9E75]"
-                      else if (day.percentage >= 50) bg = "bg-[#EF9F27]"
-                      else if (day.percentage >= 0) bg = "bg-destructive"
-                      return (
-                        <Tooltip key={day.dateStr}>
-                          <TooltipTrigger asChild>
-                            <div className={`h-5 flex-1 min-w-[10px] rounded-sm transition-all duration-150 hover:opacity-80 ${bg}`} />
-                          </TooltipTrigger>
-                          <TooltipContent side="top">
-                            <p className="text-xs">
-                              {day.dateStr.split("-").reverse().join("/")}
-                              {" • "}
-                              {day.percentage >= 0 ? `${day.percentage}%` : "Sem dados"}
-                            </p>
-                          </TooltipContent>
-                        </Tooltip>
-                      )
-                    })}
+            <CardContent className="overflow-x-auto">
+              <div className="min-w-[360px] space-y-4">
+                <div className="flex items-center gap-4 text-[10px] text-muted-foreground">
+                  <div className="w-10 shrink-0" />
+                  <div className="flex justify-between flex-1 px-0.5">
+                    <span>Dia 1</span>
+                    <span>10</span>
+                    <span>20</span>
+                    <span>30</span>
                   </div>
                 </div>
-              ))}
+                {annualCalendar.map((m) => (
+                  <div key={`${m.year}-${m.month}`} className="flex items-start gap-4">
+                    <div className="w-10 shrink-0 pt-1">
+                      <p className="text-xs font-semibold text-foreground">{MONTHS_SHORT[m.month]}</p>
+                      <p className="text-[10px] text-muted-foreground mt-0.5">{m.year}</p>
+                    </div>
+                    <div className="flex items-center gap-1 flex-1">
+                      {m.days.map((day) => {
+                        let bg = "bg-muted border border-border/50"
+                        if (day.percentage === 100) bg = "bg-success"
+                        else if (day.percentage >= 50) bg = "bg-warning"
+                        else if (day.percentage >= 0) bg = "bg-destructive"
+                        return (
+                          <Tooltip key={day.dateStr}>
+                            <TooltipTrigger asChild>
+                              <div className={`h-5 flex-1 min-w-[10px] rounded-sm transition-all duration-150 hover:opacity-80 ${bg}`} />
+                            </TooltipTrigger>
+                            <TooltipContent side="top">
+                              <p className="text-xs">
+                                {day.dateStr.split("-").reverse().join("/")}
+                                {" • "}
+                                {day.percentage >= 0 ? `${day.percentage}%` : "Sem dados"}
+                              </p>
+                            </TooltipContent>
+                          </Tooltip>
+                        )
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </CardContent>
           </Card>
           
@@ -663,8 +718,14 @@ function PrescriptionList({
                   {/* Status + Data */}
                   <div className="flex items-center gap-2 flex-wrap">
                     {statusBadge(p.status, p)}
+                    {p.has_continuous && (
+                      <Badge variant="outline" className="text-xs font-normal gap-1 text-muted-foreground">
+                        <Repeat className="w-3 h-3" />
+                        Uso contínuo
+                      </Badge>
+                    )}
                     <span className="text-xs text-muted-foreground">
-                      Início: {formatDate(p.created_at)}
+                      Criada em {formatDate(p.created_at)}
                     </span>
                   </div>
 
@@ -973,19 +1034,6 @@ function PrescriptionEditForm({
     )
   }
 
-  function addMedication() {
-    setMedications((prev) => [...prev, createEmptyMedication()])
-  }
-
-  function removeMedication(id: string) {
-    if (medications.length === 1) {
-      toast.error("A prescrição deve ter ao menos um medicamento")
-      return
-    }
-    setMedications((prev) => prev.filter((m) => m.id !== id))
-    setCollapsedMeds((prev) => { prev.delete(id); return new Set(prev) })
-  }
-
   function toggleCollapse(id: string) {
     setCollapsedMeds((prev) => {
       const next = new Set(prev)
@@ -1053,6 +1101,7 @@ function PrescriptionEditForm({
       const body = {
         notes: null,
         medications: medications.map((m) => ({
+          medication_id: Number(m.id),
           name: m.name,
           dosage: m.dosage,
           indication: m.indication || null,
@@ -1102,22 +1151,13 @@ function PrescriptionEditForm({
                     <Pill className="w-4 h-4 text-primary" />
                     {med.name ? `${med.name}${med.dosage ? ` — ${med.dosage}` : ""}` : `Medicamento ${medIndex + 1}`}
                   </CardTitle>
-                  <div className="flex items-center gap-1">
-                    <Button
-                      variant="ghost" size="icon"
-                      className="h-8 w-8 text-muted-foreground"
-                      onClick={() => toggleCollapse(med.id)}
-                    >
-                      {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
-                    </Button>
-                    <Button
-                      variant="ghost" size="icon"
-                      className="h-8 w-8 text-destructive hover:bg-destructive/10"
-                      onClick={() => removeMedication(med.id)}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  </div>
+                  <Button
+                    variant="ghost" size="icon"
+                    className="h-8 w-8 text-muted-foreground"
+                    onClick={() => toggleCollapse(med.id)}
+                  >
+                    {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+                  </Button>
                 </div>
               </CardHeader>
 
@@ -1165,6 +1205,11 @@ function PrescriptionEditForm({
 
                     {med.continuous_use && (
                       <span className="text-xs text-muted-foreground">Sem data de fim</span>
+                    )}
+                    {med.weekly && (
+                      <span className="text-xs text-muted-foreground">
+                        {med.continuous_use ? "· " : ""}{getWeeklyLabel(med.start_date)}
+                      </span>
                     )}
                   </div>
 
@@ -1232,14 +1277,6 @@ function PrescriptionEditForm({
             </Card>
           )
         })}
-        <Button
-          variant="outline"
-          className="w-full gap-2 border-dashed text-muted-foreground hover:text-foreground"
-          onClick={addMedication}
-        >
-          <Plus className="w-4 h-4" />
-          Adicionar Medicamento
-        </Button>
       </div>
 
       <Button className="w-full" onClick={handleSubmit} disabled={loading}>
@@ -1460,6 +1497,11 @@ function PrescriptionForm({
                     {med.continuous_use && (
                       <span className="text-xs text-muted-foreground">Sem data de fim</span>
                     )}
+                    {med.weekly && (
+                      <span className="text-xs text-muted-foreground">
+                        {med.continuous_use ? "· " : ""}{getWeeklyLabel(med.start_date)}
+                      </span>
+                    )}
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
@@ -1546,8 +1588,8 @@ function PrescriptionForm({
 
 function MedicationAdherenceRow({ med }: { med: PatientDashboard["medication_adherence"][number] }) {
   let badgeColor = "bg-muted text-muted-foreground border-border"
-  if (med.adherence === 100) badgeColor = "bg-[#1D9E75]/15 text-[#1D9E75] border-[#1D9E75]/30"
-  else if (med.adherence >= 50) badgeColor = "bg-[#EF9F27]/15 text-[#EF9F27] border-[#EF9F27]/30"
+  if (med.adherence === 100) badgeColor = "bg-success/15 text-success border-success/30"
+  else if (med.adherence >= 50) badgeColor = "bg-warning/15 text-warning border-warning/30"
   else if (med.total_doses > 0) badgeColor = "bg-destructive/15 text-destructive border-destructive/30"
 
   return (

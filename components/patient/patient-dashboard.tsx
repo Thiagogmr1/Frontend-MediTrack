@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import Image from "next/image"
+import { BrandLogo } from "@/components/brand-logo"
 import { Pill, CalendarDays, LayoutDashboard, User, LogOut, Menu, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/lib/auth-context"
@@ -28,9 +28,8 @@ export function PatientDashboard() {
     <div className="min-h-screen bg-background flex">
       {/* Sidebar - Desktop */}
       <aside className="hidden md:flex fixed left-0 top-0 h-screen w-64 flex-col bg-sidebar border-r border-sidebar-border">
-        <div className="flex items-center gap-2 px-6 py-5 border-b border-sidebar-border">
-          <Image src="/logo.png" alt="Elomedic" width={32} height={32} className="rounded-lg" />
-          <span className="text-lg font-semibold text-sidebar-foreground tracking-tight">Elomedic</span>
+        <div className="flex items-center px-6 py-5 border-b border-sidebar-border">
+          <BrandLogo size="sm" textClassName="text-sidebar-foreground" />
         </div>
 
         <nav className="flex-1 flex flex-col gap-1 px-3 py-4">
@@ -77,10 +76,7 @@ export function PatientDashboard() {
       {/* Mobile Header */}
       <div className="md:hidden fixed top-0 left-0 right-0 z-50 bg-card border-b border-border">
         <div className="flex items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2">
-            <Image src="/logo.png" alt="Elomedic" width={32} height={32} className="rounded-lg" />
-            <span className="font-semibold text-foreground">Elomedic</span>
-          </div>
+          <BrandLogo size="sm" textClassName="text-base text-foreground" />
           <Button
             variant="ghost"
             size="icon"
