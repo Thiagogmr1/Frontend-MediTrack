@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { MedicationAutocomplete } from "@/components/doctor/medication-autocomplete"
+import { PatientAutocomplete } from "@/components/doctor/patient-autocomplete"
 import { toast } from "sonner"
 import { useAuth } from "@/lib/auth-context"
 
@@ -224,24 +224,11 @@ export function DoctorNewPrescription({
                 <CardContent className="space-y-4">
                     <div className="space-y-2">
                         <Label>Paciente <span className="text-destructive">*</span></Label>
-                        <Select value={patientId} onValueChange={setPatientId}>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Selecione o paciente..." />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {patients.length === 0 ? (
-                                    <SelectItem value="__empty__" disabled>
-                                        Nenhum paciente cadastrado
-                                    </SelectItem>
-                                ) : (
-                                    patients.map((p) => (
-                                        <SelectItem key={p.id} value={String(p.id)}>
-                                            {p.name}
-                                        </SelectItem>
-                                    ))
-                                )}
-                            </SelectContent>
-                        </Select>
+                        <PatientAutocomplete
+                            patients={patients}
+                            value={patientId}
+                            onSelect={setPatientId}
+                        />
                     </div>
                 </CardContent>
             </Card>
