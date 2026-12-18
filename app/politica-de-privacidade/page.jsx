@@ -26,7 +26,7 @@ export const metadata = {
 // TODO: definir a data oficial de última atualização antes de publicar
 const LAST_UPDATED = '7 de julho de 2026'
 // TODO: definir o canal oficial de contato/encarregado (e-mail ou formulário) — obrigatório pelo art. 41 da LGPD
-const CONTACT_CHANNEL = 'meditracksaudedigital@gmail.com'
+const CONTACT_CHANNEL = 'elomedicsaude@gmail.com'
 
 const sections = [
     { id: 'quem-somos', number: '01', title: 'Quem somos', icon: Building2 },
