@@ -42,6 +42,7 @@ export function DoctorDashboard() {
   const [view, setView] = useState<View>("overview")
   const [previousView, setPreviousView] = useState<"overview" | "patients">("overview")
   const [patientsFilter, setPatientsFilter] = useState<"all" | "high" | "medium" | "low">("all")
+  const [preselectedPatientId, setPreselectedPatientId] = useState<string>("")
   const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [overview, setOverview] = useState<DashboardOverview | null>(null)
@@ -63,16 +64,18 @@ export function DoctorDashboard() {
     }
   }, [user, token])
 
-  const fetchAllPatients = useCallback(async () => {
+  const fetchAllPatients = useCallback(async (): Promise<PatientSimple[]> => {
     try {
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/patients/doctor/${user?.user_id}`,
         { headers: { Authorization: `Bearer ${token}` } }
       )
-      const data = await res.json()
+      const data: PatientSimple[] = await res.json()
       setAllPatients(data)
+      return data
     } catch (err) {
       console.error("Erro ao buscar pacientes:", err)
+      return []
     }
   }, [user, token])
 
@@ -167,7 +170,7 @@ export function DoctorDashboard() {
             Cadastrar Paciente
           </button>
           <button
-            onClick={() => { setView("new-prescription"); setSelectedPatient(null) }}
+            onClick={() => { setPreselectedPatientId(""); setView("new-prescription"); setSelectedPatient(null) }}
             className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${view === "new-prescription"
                 ? "bg-sidebar-accent text-sidebar-foreground font-semibold"
                 : "text-sidebar-foreground/75 font-medium hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
@@ -236,7 +239,7 @@ export function DoctorDashboard() {
               Cadastrar Paciente
             </button>
             <button
-              onClick={() => { setView("new-prescription"); setSelectedPatient(null); setMobileMenuOpen(false) }}
+              onClick={() => { setPreselectedPatientId(""); setView("new-prescription"); setSelectedPatient(null); setMobileMenuOpen(false) }}
               className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:bg-muted"
             >
               <FilePlus className="w-4 h-4" />
@@ -262,7 +265,7 @@ export function DoctorDashboard() {
               overview={overview}
               onSelectPatient={openPatient}
               onAddPatient={() => setView("add-patient")}
-              onNewPrescription={() => setView("new-prescription")}
+              onNewPrescription={() => { setPreselectedPatientId(""); setView("new-prescription") }}
               onFilterPatients={openPatientsWithFilter}
             />
           )}
@@ -283,18 +286,32 @@ export function DoctorDashboard() {
           {view === "add-patient" && (
             <DoctorAddPatient
               onBack={() => setView("patients")}
-              onPatientAdded={() => {
+              onPatientAdded={async (options) => {
                 fetchOverview()
-                fetchAllPatients()
-                setView("patients")
+                const updatedPatients = await fetchAllPatients()
+                if (options?.goToPrescription) {
+                  let targetId = options.patientId ? String(options.patientId) : ""
+                  if (!targetId && options.cpf) {
+                    const match = updatedPatients.find(
+                      (p) => p.cpf?.replace(/\D/g, "") === options.cpf
+                    )
+                    if (match) targetId = String(match.id)
+                  }
+                  setPreselectedPatientId(targetId)
+                  setView("new-prescription")
+                } else {
+                  setView("patients")
+                }
               }}
             />
           )}
           {view === "new-prescription" && (
             <DoctorNewPrescription
               patients={allPatients}
-              onBack={() => setView("overview")}
+              initialPatientId={preselectedPatientId}
+              onBack={() => { setPreselectedPatientId(""); setView("overview") }}
               onPrescriptionCreated={() => {
+                setPreselectedPatientId("")
                 fetchOverview()
                 fetchAllPatients()
                 setView("patients")
