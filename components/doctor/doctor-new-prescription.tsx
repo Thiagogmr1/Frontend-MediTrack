@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { MedicationAutocomplete } from "@/components/doctor/medication-autocomplete"
 import { PatientAutocomplete } from "@/components/doctor/patient-autocomplete"
+import { WeekdaySelector, dateStrToPythonWeekday, formatWeekdaysLabel } from "@/components/doctor/weekday-selector"
 import { toast } from "sonner"
 import { useAuth } from "@/lib/auth-context"
 
@@ -33,6 +34,7 @@ interface MedicationForm {
     end_date: string
     continuous_use: boolean
     weekly: boolean
+    weekdays: number[]
     frequency: string
     schedules: MedicationSchedule[]
 }
@@ -50,25 +52,6 @@ function getTodayDateStr(): string {
     const m = String(now.getMonth() + 1).padStart(2, "0")
     const d = String(now.getDate()).padStart(2, "0")
     return `${y}-${m}-${d}`
-}
-
-const WEEKDAYS_PT = [
-    "domingo",
-    "segunda-feira",
-    "terça-feira",
-    "quarta-feira",
-    "quinta-feira",
-    "sexta-feira",
-    "sábado",
-]
-
-function getWeeklyLabel(dateStr: string): string {
-    if (!dateStr || dateStr.length !== 10) return "Repetido 1x por semana a partir do início"
-    const [y, m, d] = dateStr.split("-").map(Number)
-    const dayIndex = new Date(y, m - 1, d).getDay()
-    const dayName = WEEKDAYS_PT[dayIndex]
-    const prefix = dayIndex === 0 || dayIndex === 6 ? "Todo" : "Toda"
-    return `${prefix} ${dayName}`
 }
 
 function formatCpf(cpf: string): string {
@@ -95,6 +78,7 @@ function createEmptyMedication(): MedicationForm {
         end_date: "",
         continuous_use: false,
         weekly: false,
+        weekdays: [],
         frequency: "",
         schedules: [{ scheduled_time: "" }],
     }
@@ -124,9 +108,23 @@ export function DoctorNewPrescription({
     )
 
     // ── Medicamento ──────────────────────────────────────────────
-    function updateMedication(id: string, field: keyof MedicationForm, value: string | boolean) {
+    function updateMedication(id: string, field: keyof MedicationForm, value: string | boolean | number[]) {
         setMedications((prev) =>
             prev.map((m) => (m.id === id ? { ...m, [field]: value } : m))
+        )
+    }
+
+    function toggleWeekly(med: MedicationForm) {
+        const nextWeekly = !med.weekly
+        let nextWeekdays: number[] = []
+        if (nextWeekly) {
+            const initialDay = dateStrToPythonWeekday(med.start_date)
+            nextWeekdays = med.weekdays.length > 0 ? med.weekdays : initialDay !== null ? [initialDay] : []
+        }
+        setMedications((prev) =>
+            prev.map((m) =>
+                m.id === med.id ? { ...m, weekly: nextWeekly, weekdays: nextWeekdays } : m
+            )
         )
     }
 
@@ -207,6 +205,10 @@ export function DoctorNewPrescription({
                 toast.error(`A data de fim não pode ser anterior à de início em "${med.name}"`)
                 return
             }
+            if (med.weekly && med.weekdays.length === 0) {
+                toast.error(`Selecione ao menos um dia da semana para "${med.name}"`)
+                return
+            }
             for (const s of med.schedules) {
                 if (!s.scheduled_time) {
                     toast.error(`Preencha todos os horários do medicamento "${med.name}"`)
@@ -224,6 +226,7 @@ export function DoctorNewPrescription({
                 medications: medications.map(({ id, ...med }) => ({
                     ...med,
                     end_date: med.continuous_use ? null : med.end_date,
+                    weekdays: med.weekly && med.weekdays.length > 0 ? med.weekdays : null,
                     indication: med.indication || null,
                     notes: med.notes || null,
                     frequency: med.frequency || null,
@@ -380,7 +383,7 @@ export function DoctorNewPrescription({
 
                                                     <button
                                                         type="button"
-                                                        onClick={() => updateMedication(med.id, "weekly", !med.weekly)}
+                                                        onClick={() => toggleWeekly(med)}
                                                         className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${med.weekly
                                                             ? "bg-primary/10 text-primary border-primary/30"
                                                             : "bg-muted text-muted-foreground border-border hover:border-primary/30"
@@ -395,10 +398,17 @@ export function DoctorNewPrescription({
                                                     )}
                                                     {med.weekly && (
                                                         <span className="text-xs text-muted-foreground">
-                                                            {med.continuous_use ? "· " : ""}{getWeeklyLabel(med.start_date)}
+                                                            {med.continuous_use ? "· " : ""}{formatWeekdaysLabel(med.weekdays, med.start_date)}
                                                         </span>
                                                     )}
                                                 </div>
+
+                                                {med.weekly && (
+                                                    <WeekdaySelector
+                                                        value={med.weekdays}
+                                                        onChange={(days) => updateMedication(med.id, "weekdays", days)}
+                                                    />
+                                                )}
 
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                                     <div className="space-y-2">
@@ -542,7 +552,9 @@ export function DoctorNewPrescription({
                                             .filter(Boolean)
                                         const tags: string[] = []
                                         if (med.continuous_use) tags.push("Uso contínuo")
-                                        if (med.weekly) tags.push("Semanal")
+                                        if (med.weekly) {
+                                            tags.push(`Semanal (${formatWeekdaysLabel(med.weekdays, med.start_date)})`)
+                                        }
 
                                         return (
                                             <button

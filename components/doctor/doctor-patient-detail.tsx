@@ -16,6 +16,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RechartsToolti
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import type { Patient } from "./doctor-dashboard"
 import { MedicationAutocomplete } from "@/components/doctor/medication-autocomplete"
+import { WeekdaySelector, dateStrToPythonWeekday, formatWeekdaysLabel } from "@/components/doctor/weekday-selector"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 
 // ─────────────────────────────────────────────────────────────
@@ -54,6 +55,7 @@ interface MedicationForm {
   start_date: string
   end_date: string
   weekly: boolean
+  weekdays: number[]
   continuous_use: boolean
   frequency: string
   schedules: MedicationSchedule[]
@@ -69,6 +71,7 @@ interface MedicationDetail {
   end_date: string | null
   continuous_use: boolean
   weekly: boolean
+  weekdays?: number[] | null
   frequency: string | null
   status: string
   schedules: string[]
@@ -107,25 +110,6 @@ function getTodayDateStr(): string {
   return `${y}-${m}-${d}`
 }
 
-const WEEKDAYS_PT = [
-  "domingo",
-  "segunda-feira",
-  "terça-feira",
-  "quarta-feira",
-  "quinta-feira",
-  "sexta-feira",
-  "sábado",
-]
-
-function getWeeklyLabel(dateStr: string): string {
-  if (!dateStr || dateStr.length !== 10) return "Repetido 1x por semana a partir do início"
-  const [y, m, d] = dateStr.split("-").map(Number)
-  const dayIndex = new Date(y, m - 1, d).getDay()
-  const dayName = WEEKDAYS_PT[dayIndex]
-  const prefix = dayIndex === 0 || dayIndex === 6 ? "Todo" : "Toda"
-  return `${prefix} ${dayName}`
-}
-
 function createEmptyMedication(): MedicationForm {
   return {
     id: crypto.randomUUID(),
@@ -137,6 +121,7 @@ function createEmptyMedication(): MedicationForm {
     end_date: "",
     continuous_use: false,
     weekly: false,
+    weekdays: [],
     frequency: "",
     schedules: [{ scheduled_time: "" }],
   }
@@ -959,7 +944,7 @@ function PrescriptionDetailView({ prescription }: { prescription: PrescriptionDe
                 {med.weekly && (
                   <div className="col-span-2">
                     <span className="inline-flex items-center gap-1 text-primary font-medium">
-                      <CalendarDays className="w-3 h-3" /> Uso semanal
+                      <CalendarDays className="w-3 h-3" /> Uso semanal · {formatWeekdaysLabel(med.weekdays, med.start_date)}
                     </span>
                   </div>
                 )}
@@ -1021,6 +1006,15 @@ function PrescriptionEditForm({
       end_date: m.end_date ?? "",
       continuous_use: m.continuous_use,
       weekly: m.weekly ?? false,
+      weekdays:
+        m.weekdays && m.weekdays.length > 0
+          ? m.weekdays
+          : m.weekly
+            ? (() => {
+                const d = dateStrToPythonWeekday(m.start_date)
+                return d !== null ? [d] : []
+              })()
+            : [],
       frequency: m.frequency ?? "",
       schedules: m.schedules.map((s) => ({ scheduled_time: s })),
     }))
@@ -1028,9 +1022,21 @@ function PrescriptionEditForm({
   const [collapsedMeds, setCollapsedMeds] = useState<Set<string>>(new Set())
   const [loading, setLoading] = useState(false)
 
-  function updateMedication(id: string, field: keyof MedicationForm, value: string | boolean) {
+  function updateMedication(id: string, field: keyof MedicationForm, value: string | boolean | number[]) {
     setMedications((prev) =>
       prev.map((m) => (m.id === id ? { ...m, [field]: value } : m))
+    )
+  }
+
+  function toggleWeekly(med: MedicationForm) {
+    const nextWeekly = !med.weekly
+    let nextWeekdays: number[] = []
+    if (nextWeekly) {
+      const initialDay = dateStrToPythonWeekday(med.start_date)
+      nextWeekdays = med.weekdays.length > 0 ? med.weekdays : initialDay !== null ? [initialDay] : []
+    }
+    setMedications((prev) =>
+      prev.map((m) => (m.id === med.id ? { ...m, weekly: nextWeekly, weekdays: nextWeekdays } : m))
     )
   }
 
@@ -1088,6 +1094,10 @@ function PrescriptionEditForm({
         toast.error(`A data de fim não pode ser anterior à de início em "${med.name}"`)
         return
       }
+      if (med.weekly && med.weekdays.length === 0) {
+        toast.error(`Selecione ao menos um dia da semana para "${med.name}"`)
+        return
+      }
       for (const s of med.schedules) {
         if (!s.scheduled_time) {
           toast.error(`Preencha todos os horários de "${med.name}"`)
@@ -1110,6 +1120,7 @@ function PrescriptionEditForm({
           end_date: m.continuous_use ? null : m.end_date,
           continuous_use: m.continuous_use,
           weekly: m.weekly,
+          weekdays: m.weekly && m.weekdays.length > 0 ? m.weekdays : null,
           frequency: m.frequency || null,
           schedules: m.schedules,
         })),
@@ -1193,7 +1204,7 @@ function PrescriptionEditForm({
 
                     <button
                       type="button"
-                      onClick={() => updateMedication(med.id, "weekly", !med.weekly)}
+                      onClick={() => toggleWeekly(med)}
                       className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${med.weekly
                         ? "bg-primary/10 text-primary border-primary/30"
                         : "bg-muted text-muted-foreground border-border hover:border-primary/30"
@@ -1208,10 +1219,17 @@ function PrescriptionEditForm({
                     )}
                     {med.weekly && (
                       <span className="text-xs text-muted-foreground">
-                        {med.continuous_use ? "· " : ""}{getWeeklyLabel(med.start_date)}
+                        {med.continuous_use ? "· " : ""}{formatWeekdaysLabel(med.weekdays, med.start_date)}
                       </span>
                     )}
                   </div>
+
+                  {med.weekly && (
+                    <WeekdaySelector
+                      value={med.weekdays}
+                      onChange={(days) => updateMedication(med.id, "weekdays", days)}
+                    />
+                  )}
 
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5">
@@ -1305,9 +1323,21 @@ function PrescriptionForm({
   const [collapsedMeds, setCollapsedMeds] = useState<Set<string>>(new Set())
   const [loading, setLoading] = useState(false)
 
-  function updateMedication(id: string, field: keyof MedicationForm, value: string | boolean) {
+  function updateMedication(id: string, field: keyof MedicationForm, value: string | boolean | number[]) {
     setMedications((prev) =>
       prev.map((m) => (m.id === id ? { ...m, [field]: value } : m))
+    )
+  }
+
+  function toggleWeekly(med: MedicationForm) {
+    const nextWeekly = !med.weekly
+    let nextWeekdays: number[] = []
+    if (nextWeekly) {
+      const initialDay = dateStrToPythonWeekday(med.start_date)
+      nextWeekdays = med.weekdays.length > 0 ? med.weekdays : initialDay !== null ? [initialDay] : []
+    }
+    setMedications((prev) =>
+      prev.map((m) => (m.id === med.id ? { ...m, weekly: nextWeekly, weekdays: nextWeekdays } : m))
     )
   }
 
@@ -1378,6 +1408,10 @@ function PrescriptionForm({
         toast.error(`A data de fim não pode ser anterior à de início em "${med.name}"`)
         return
       }
+      if (med.weekly && med.weekdays.length === 0) {
+        toast.error(`Selecione ao menos um dia da semana para "${med.name}"`)
+        return
+      }
       for (const s of med.schedules) {
         if (!s.scheduled_time) {
           toast.error(`Preencha todos os horários do medicamento "${med.name}"`)
@@ -1395,6 +1429,7 @@ function PrescriptionForm({
         medications: medications.map(({ id, ...med }) => ({
           ...med,
           end_date: med.continuous_use ? null : med.end_date,
+          weekdays: med.weekly && med.weekdays.length > 0 ? med.weekdays : null,
           indication: med.indication || null,
           notes: med.notes || null,
           frequency: med.frequency || null,
@@ -1484,7 +1519,7 @@ function PrescriptionForm({
 
                     <button
                       type="button"
-                      onClick={() => updateMedication(med.id, "weekly", !med.weekly)}
+                      onClick={() => toggleWeekly(med)}
                       className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${med.weekly
                         ? "bg-primary/10 text-primary border-primary/30"
                         : "bg-muted text-muted-foreground border-border hover:border-primary/30"
@@ -1499,10 +1534,17 @@ function PrescriptionForm({
                     )}
                     {med.weekly && (
                       <span className="text-xs text-muted-foreground">
-                        {med.continuous_use ? "· " : ""}{getWeeklyLabel(med.start_date)}
+                        {med.continuous_use ? "· " : ""}{formatWeekdaysLabel(med.weekdays, med.start_date)}
                       </span>
                     )}
                   </div>
+
+                  {med.weekly && (
+                    <WeekdaySelector
+                      value={med.weekdays}
+                      onChange={(days) => updateMedication(med.id, "weekdays", days)}
+                    />
+                  )}
 
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5">
