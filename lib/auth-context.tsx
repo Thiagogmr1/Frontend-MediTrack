@@ -4,10 +4,13 @@ import { createContext, useContext, useState, useCallback, useEffect, type React
 
 type UserRole = "patient" | "doctor"
 
+type UserGender = "M" | "F"
+
 interface User {
   user_id: number
   name: string
   role: UserRole
+  gender?: UserGender | null
 }
 
 interface AuthState {
@@ -57,11 +60,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return
         }
 
-        const parsedUser = JSON.parse(user)
+        const parsedUser: User = JSON.parse(user)
+        let syncedUser: User = parsedUser
+
+        try {
+          const meData = await res.json()
+          if (meData && typeof meData === "object") {
+            syncedUser = {
+              user_id: meData.user_id ?? parsedUser.user_id,
+              name: meData.name ?? parsedUser.name,
+              role: meData.role ?? parsedUser.role,
+              gender: meData.gender ?? parsedUser.gender ?? null,
+            }
+            localStorage.setItem("user", JSON.stringify(syncedUser))
+          }
+        } catch {
+          // Mantém dados em cache se /auth/me não retornar JSON
+        }
+
         setState({
           isAuthenticated: true,
-          role: parsedUser.role,
-          user: parsedUser,
+          role: syncedUser.role,
+          user: syncedUser,
           token,
         })
         
@@ -88,7 +108,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!res.ok) return false
 
       const data = await res.json()
-      const user = { user_id: data.user_id, name: data.name, role: data.role }
+      const user: User = {
+        user_id: data.user_id,
+        name: data.name,
+        role: data.role,
+        gender: data.gender ?? null,
+      }
 
       localStorage.setItem("token", data.access_token)
       localStorage.setItem("user", JSON.stringify(user))

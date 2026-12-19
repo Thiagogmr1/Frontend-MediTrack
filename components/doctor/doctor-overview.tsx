@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { useAuth } from "@/lib/auth-context"
+import { formatDoctorDisplayName } from "@/lib/utils"
 import {
   BarChart,
   Bar,
@@ -112,7 +113,7 @@ export function DoctorOverview({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-foreground tracking-tight">
-            Olá, {user?.name}!
+            Olá, {formatDoctorDisplayName(user?.name, user?.gender)}!
           </h1>
           <p className="text-muted-foreground mt-1 text-sm">
             Acompanhe a adesão dos seus pacientes

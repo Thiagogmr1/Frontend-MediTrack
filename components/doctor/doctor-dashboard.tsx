@@ -5,6 +5,7 @@ import { Users, LayoutDashboard, LogOut, Menu, X, UserPlus, FilePlus } from "luc
 import { BrandLogo } from "@/components/brand-logo"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/lib/auth-context"
+import { formatDoctorDisplayName, formatDoctorRoleLabel, getDoctorInitials } from "@/lib/utils"
 import { DoctorOverview } from "./doctor-overview"
 import { DoctorPatientDetail } from "./doctor-patient-detail"
 import { DoctorPatientsList } from "./doctor-patients-list"
@@ -183,17 +184,21 @@ export function DoctorDashboard() {
 
         <div className="px-3 py-4 border-t border-sidebar-border">
           <div className="flex items-center gap-3 px-3 mb-3">
-            <div className="flex items-center justify-center w-8 h-8 rounded-full bg-sidebar-accent text-sidebar-foreground text-sm font-medium">
-              {user?.name.charAt(0)}
+            <div className="flex items-center justify-center w-8 h-8 rounded-full bg-sidebar-accent text-sidebar-foreground text-xs font-semibold shrink-0">
+              {getDoctorInitials(user?.name)}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-sidebar-foreground truncate">{user?.name}</p>
-              <p className="text-xs text-sidebar-foreground/50">Médico</p>
+              <p className="text-sm font-medium text-sidebar-foreground truncate">
+                {formatDoctorDisplayName(user?.name, user?.gender)}
+              </p>
+              <p className="text-xs text-sidebar-foreground/60">
+                {formatDoctorRoleLabel(user?.gender)}
+              </p>
             </div>
           </div>
           <Button
             variant="ghost"
-            className="w-full justify-start gap-2 text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/50"
+            className="w-full justify-start gap-2 text-sidebar-foreground/75 hover:text-sidebar-foreground hover:bg-sidebar-accent/50"
             onClick={logout}
           >
             <LogOut className="w-4 h-4" />
@@ -217,30 +222,55 @@ export function DoctorDashboard() {
 
         {mobileMenuOpen && (
           <nav className="px-4 pb-4 flex flex-col gap-1 bg-card border-b border-border">
+            <div className="flex items-center gap-3 px-3 py-2.5 mb-1 border-b border-border">
+              <div className="flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary text-xs font-semibold shrink-0">
+                {getDoctorInitials(user?.name)}
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-foreground truncate">
+                  {formatDoctorDisplayName(user?.name, user?.gender)}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {formatDoctorRoleLabel(user?.gender)}
+                </p>
+              </div>
+            </div>
             <button
               onClick={() => { setView("overview"); setSelectedPatient(null); setMobileMenuOpen(false) }}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:bg-muted"
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${view === "overview"
+                  ? "bg-primary/10 text-primary font-semibold"
+                  : "text-muted-foreground font-medium hover:bg-muted"
+                }`}
             >
               <LayoutDashboard className="w-4 h-4" />
               Painel
             </button>
             <button
               onClick={() => { openPatientsWithFilter("all"); setMobileMenuOpen(false) }}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:bg-muted"
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${view === "patients" || view === "patient-detail"
+                  ? "bg-primary/10 text-primary font-semibold"
+                  : "text-muted-foreground font-medium hover:bg-muted"
+                }`}
             >
               <Users className="w-4 h-4" />
               Pacientes
             </button>
             <button
               onClick={() => { setView("add-patient"); setSelectedPatient(null); setMobileMenuOpen(false) }}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:bg-muted"
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${view === "add-patient"
+                  ? "bg-primary/10 text-primary font-semibold"
+                  : "text-muted-foreground font-medium hover:bg-muted"
+                }`}
             >
               <UserPlus className="w-4 h-4" />
               Cadastrar Paciente
             </button>
             <button
               onClick={() => { setPreselectedPatientId(""); setView("new-prescription"); setSelectedPatient(null); setMobileMenuOpen(false) }}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:bg-muted"
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${view === "new-prescription"
+                  ? "bg-primary/10 text-primary font-semibold"
+                  : "text-muted-foreground font-medium hover:bg-muted"
+                }`}
             >
               <FilePlus className="w-4 h-4" />
               Nova Prescrição
