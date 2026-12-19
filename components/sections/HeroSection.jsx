@@ -1,14 +1,14 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { ArrowRight, CheckCircle2, Users, Calendar, Shield } from 'lucide-react'
+import { ArrowRight, CheckCircle2, MessageCircle, Clock, Shield } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import Link from "next/link";
 
 const stats = [
-  { icon: Users, value: '10K+', label: 'Pacientes Ativos' },
-  { icon: Calendar, value: '98%', label: 'Taxa de Adesão' },
-  { icon: Shield, value: '100%', label: 'LGPD Compliant' },
+  { icon: MessageCircle, value: 'WhatsApp', label: 'Lembretes automáticos' },
+  { icon: Clock, value: 'Tempo real', label: 'Confirmação de doses' },
+  { icon: Shield, value: '100% LGPD', label: 'Dados protegidos' },
 ]
 
 export default function HeroSection() {
@@ -57,8 +57,8 @@ export default function HeroSection() {
               transition={{ delay: 0.4 }}
               className="mt-6 text-lg text-[#6B7280] max-w-xl mx-auto lg:mx-0 text-pretty"
             >
-              O Elomedic conecta pacientes, médicos e cuidadores em uma plataforma moderna 
-              de acompanhamento medicamentoso e telemedicina.
+              O Elomedic conecta médicos e pacientes em uma plataforma moderna
+              de prescrição digital e acompanhamento de adesão medicamentosa via WhatsApp.
             </motion.p>
 
             <motion.div

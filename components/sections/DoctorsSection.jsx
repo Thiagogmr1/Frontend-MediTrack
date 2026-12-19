@@ -7,7 +7,6 @@ import {
   TrendingUp, 
   FileBarChart, 
   CalendarDays, 
-  Trophy,
   CheckCircle2,
   Users,
   Clock
@@ -32,12 +31,7 @@ const benefits = [
   {
     icon: CalendarDays,
     title: 'Calendário visual',
-    description: 'Visualização intuitiva dos medicamentos de cada paciente.',
-  },
-  {
-    icon: Trophy,
-    title: 'Ranking e avaliações',
-    description: 'Sistema de feedback para melhorar continuamente seu atendimento.',
+    description: 'Visualização intuitiva do histórico de doses de cada paciente.',
   },
 ]
 

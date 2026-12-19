@@ -6,61 +6,33 @@ import {
   LayoutDashboard, 
   FileText, 
   Bell, 
-  Video, 
-  Star, 
-  Heart, 
-  BarChart3, 
-  HeartPulse 
+  BarChart3
 } from 'lucide-react'
 
 const features = [
   {
     icon: LayoutDashboard,
-    title: 'Dashboard Médico Inteligente',
-    description: 'Visualize todos os seus pacientes em um único painel com métricas em tempo real.',
+    title: 'Painel Médico em Tempo Real',
+    description: 'Visualize todos os seus pacientes em um único painel com taxas de adesão atualizadas.',
     color: '#00897B',
   },
   {
     icon: FileText,
     title: 'Prescrição Digital',
-    description: 'Crie e envie prescrições digitais de forma rápida e segura.',
+    description: 'Crie prescrições diárias, semanais ou de uso contínuo com horários personalizados em poucos cliques.',
     color: '#4DB6AC',
   },
   {
     icon: Bell,
-    title: 'Alertas e Lembretes',
-    description: 'Notificações personalizadas para garantir que nenhuma dose seja esquecida.',
-    color: '#003B46',
-  },
-  {
-    icon: Video,
-    title: 'Telemedicina',
-    description: 'Consultas por vídeo integradas para atendimento remoto de qualidade.',
-    color: '#00897B',
-  },
-  {
-    icon: Star,
-    title: 'Avaliação de Médicos',
-    description: 'Sistema de avaliações para manter a qualidade do atendimento.',
-    color: '#4DB6AC',
-  },
-  {
-    icon: Heart,
-    title: 'Perfil do Cuidador',
-    description: 'Acesso especial para cuidadores acompanharem seus pacientes.',
+    title: 'Lembretes via WhatsApp',
+    description: 'O paciente recebe alertas automáticos no horário certo e confirma com um toque em "Tomei".',
     color: '#003B46',
   },
   {
     icon: BarChart3,
-    title: 'Relatórios de Adesão',
-    description: 'Análises detalhadas sobre o comportamento de adesão dos pacientes.',
+    title: 'Histórico e Calendário de Adesão',
+    description: 'Acompanhe tendências semanais, doses perdidas e o calendário completo de cada paciente.',
     color: '#00897B',
-  },
-  {
-    icon: HeartPulse,
-    title: 'Módulo de Saúde Feminina',
-    description: 'Acompanhamento especializado para saúde reprodutiva e bem-estar feminino.',
-    color: '#4DB6AC',
   },
 ]
 
