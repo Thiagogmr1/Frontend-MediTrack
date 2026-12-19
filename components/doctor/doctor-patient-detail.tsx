@@ -166,6 +166,27 @@ function formatDate(dateStr: string) {
   return date.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })
 }
 
+function formatPhone(phone: string) {
+  const digits = phone.replace(/\D/g, "")
+  if (digits.length === 11) return digits.replace(/(\d{2})(\d{5})(\d{4})/, "($1) $2-$3")
+  if (digits.length === 10) return digits.replace(/(\d{2})(\d{4})(\d{4})/, "($1) $2-$3")
+  return phone
+}
+
+function getInitials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return ""
+  if (parts.length === 1) return parts[0].charAt(0).toUpperCase()
+  return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase()
+}
+
+function getAdherenceCardStyle(adherence: number, hasData: boolean) {
+  if (!hasData) return { bg: "bg-primary/10", text: "text-primary" }
+  if (adherence >= 80) return { bg: "bg-success/10", text: "text-success" }
+  if (adherence >= 50) return { bg: "bg-warning/10", text: "text-warning" }
+  return { bg: "bg-destructive/10", text: "text-destructive" }
+}
+
 const MONTHS_SHORT = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"]
 
 // ─────────────────────────────────────────────────────────────
@@ -225,7 +246,7 @@ export function DoctorPatientDetail({ patient, onBack }: DoctorPatientDetailProp
       start.setMonth(start.getMonth() + 1)
     }
 
-    return months
+    return months.reverse()
   })()
 
   if (loading) {
@@ -256,21 +277,29 @@ export function DoctorPatientDetail({ patient, onBack }: DoctorPatientDetailProp
 
   if (!dashboard) return null
 
+  const currentWeek =
+    dashboard.weekly_adherence.length > 0
+      ? dashboard.weekly_adherence[dashboard.weekly_adherence.length - 1]
+      : null
+  const currentWeekAdherence = currentWeek?.adherence ?? 0
+  const generalStyle = getAdherenceCardStyle(dashboard.general_adherence, dashboard.total_doses > 0)
+  const weeklyStyle = getAdherenceCardStyle(currentWeekAdherence, (currentWeek?.total_doses ?? 0) > 0)
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 pb-8">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={onBack}>
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3 min-w-0">
+          <Button variant="ghost" size="icon" onClick={onBack} className="shrink-0">
             <ArrowLeft className="w-5 h-5" />
           </Button>
-          <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 text-primary font-semibold">
-              {dashboard.patient_name.charAt(0)}
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 text-primary font-semibold text-sm shrink-0">
+              {getInitials(dashboard.patient_name)}
             </div>
-            <div>
-              <h1 className="text-xl font-bold text-foreground">{dashboard.patient_name}</h1>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-muted-foreground mt-0.5">
+            <div className="min-w-0">
+              <h1 className="text-xl font-bold text-foreground truncate">{dashboard.patient_name}</h1>
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-sm text-muted-foreground mt-0.5">
                 <span>
                   {dashboard.patient_age ? `${dashboard.patient_age} anos` : "Idade não informada"}
                 </span>
@@ -278,7 +307,7 @@ export function DoctorPatientDetail({ patient, onBack }: DoctorPatientDetailProp
                   <span className="inline-flex items-center gap-1.5">
                     <span aria-hidden="true">·</span>
                     <Phone className="w-3.5 h-3.5" />
-                    {`(${dashboard.patient_phone.slice(0, 2)}) ${dashboard.patient_phone.slice(2)}`}
+                    {formatPhone(dashboard.patient_phone)}
                   </span>
                 )}
               </div>
@@ -287,7 +316,7 @@ export function DoctorPatientDetail({ patient, onBack }: DoctorPatientDetailProp
         </div>
         <Dialog open={prescriptionOpen} onOpenChange={setPrescriptionOpen}>
           <DialogTrigger asChild>
-            <Button className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90">
+            <Button className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90 shrink-0">
               <Plus className="w-4 h-4" />
               <span className="hidden sm:inline">Prescrever</span>
             </Button>
@@ -319,12 +348,16 @@ export function DoctorPatientDetail({ patient, onBack }: DoctorPatientDetailProp
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-primary/10">
-                <TrendingUp className="w-5 h-5 text-primary" />
+              <div className={`flex items-center justify-center w-10 h-10 rounded-lg shrink-0 ${generalStyle.bg}`}>
+                <TrendingUp className={`w-5 h-5 ${generalStyle.text}`} />
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-2xl font-bold text-foreground">{dashboard.general_adherence}%</p>
-                <p className="text-xs text-muted-foreground">Adesão geral</p>
+                <p className="text-xs text-muted-foreground truncate">
+                  {dashboard.total_doses > 0
+                    ? `Adesão geral · ${dashboard.taken_doses}/${dashboard.total_doses}`
+                    : "Adesão geral"}
+                </p>
               </div>
             </div>
           </CardContent>
@@ -333,15 +366,11 @@ export function DoctorPatientDetail({ patient, onBack }: DoctorPatientDetailProp
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-primary/10">
-                <Calendar className="w-5 h-5 text-primary" />
+              <div className={`flex items-center justify-center w-10 h-10 rounded-lg shrink-0 ${weeklyStyle.bg}`}>
+                <Calendar className={`w-5 h-5 ${weeklyStyle.text}`} />
               </div>
               <div>
-                <p className="text-2xl font-bold text-foreground">
-                  {dashboard.weekly_adherence.length > 0
-                    ? dashboard.weekly_adherence[dashboard.weekly_adherence.length - 1].adherence
-                    : 0}%
-                </p>
+                <p className="text-2xl font-bold text-foreground">{currentWeekAdherence}%</p>
                 <p className="text-xs text-muted-foreground">Semana atual</p>
               </div>
             </div>
@@ -351,7 +380,7 @@ export function DoctorPatientDetail({ patient, onBack }: DoctorPatientDetailProp
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-destructive/10">
+              <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-destructive/10 shrink-0">
                 <AlertTriangle className="w-5 h-5 text-destructive" />
               </div>
               <div>
@@ -365,7 +394,7 @@ export function DoctorPatientDetail({ patient, onBack }: DoctorPatientDetailProp
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-warning/10">
+              <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-warning/10 shrink-0">
                 <Flame className="w-5 h-5 text-warning" />
               </div>
               <div>
@@ -387,59 +416,118 @@ export function DoctorPatientDetail({ patient, onBack }: DoctorPatientDetailProp
 
         {/* ── Visão Geral ── */}
         <TabsContent value="overview" className="flex flex-col gap-4 mt-4">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base text-foreground">Adesão Semanal</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="h-40">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={dashboard.weekly_adherence}>
-                    <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-                    <XAxis dataKey="week" tick={{ fontSize: 10 }} />
-                    <YAxis domain={[0, 100]} tick={{ fontSize: 12 }} />
-                    <RechartsTooltip
-                      formatter={(value: number) => [`${value}%`, "Adesão"]}
-                      contentStyle={{
-                        backgroundColor: "var(--card)",
-                        border: "1px solid var(--border)",
-                        borderRadius: "8px",
-                        fontSize: "12px",
-                      }}
-                    />
-                    <Line type="monotone" dataKey="adherence" stroke="var(--chart-2)" strokeWidth={2} dot={{ fill: "var(--chart-2)", r: 4 }} />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            </CardContent>
-          </Card>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base text-foreground">Adesão Semanal</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {dashboard.weekly_adherence.length === 0 ? (
+                  <div className="h-48 flex items-center justify-center text-center px-4">
+                    <p className="text-sm text-muted-foreground">
+                      Ainda não há dados suficientes para exibir o gráfico semanal.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="h-48">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={dashboard.weekly_adherence} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                        <CartesianGrid strokeDasharray="3 3" className="stroke-border" vertical={false} />
+                        <XAxis dataKey="week" tick={{ fontSize: 11 }} />
+                        <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} tickFormatter={(v) => `${v}%`} />
+                        <RechartsTooltip
+                          formatter={(value: number) => [`${value}%`, "Adesão"]}
+                          contentStyle={{
+                            backgroundColor: "var(--card)",
+                            border: "1px solid var(--border)",
+                            borderRadius: "8px",
+                            fontSize: "12px",
+                          }}
+                        />
+                        <Line type="monotone" dataKey="adherence" stroke="var(--chart-2)" strokeWidth={2} dot={{ fill: "var(--chart-2)", r: 4 }} />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
 
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base text-foreground">Tendência de Adesão — 30 dias</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="h-52">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={dashboard.daily_adherence}>
-                    <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-                    <XAxis dataKey="date" tick={{ fontSize: 10 }} interval={4} />
-                    <YAxis domain={[0, 100]} tick={{ fontSize: 12 }} />
-                    <RechartsTooltip
-                      formatter={(value: number) => [`${value}%`, "Adesão"]}
-                      contentStyle={{
-                        backgroundColor: "var(--card)",
-                        border: "1px solid var(--border)",
-                        borderRadius: "8px",
-                        fontSize: "12px",
-                      }}
-                    />
-                    <Line type="monotone" dataKey="adherence" stroke="var(--primary)" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            </CardContent>
-          </Card>
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base text-foreground">Tendência de Adesão — 30 dias</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {dashboard.daily_adherence.length === 0 ? (
+                  <div className="h-48 flex items-center justify-center text-center px-4">
+                    <p className="text-sm text-muted-foreground">
+                      Ainda não há histórico diário registrado nos últimos 30 dias.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="h-48">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={dashboard.daily_adherence} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                        <CartesianGrid strokeDasharray="3 3" className="stroke-border" vertical={false} />
+                        <XAxis dataKey="date" tick={{ fontSize: 11 }} interval={4} />
+                        <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} tickFormatter={(v) => `${v}%`} />
+                        <RechartsTooltip
+                          formatter={(value: number) => [`${value}%`, "Adesão"]}
+                          contentStyle={{
+                            backgroundColor: "var(--card)",
+                            border: "1px solid var(--border)",
+                            borderRadius: "8px",
+                            fontSize: "12px",
+                          }}
+                        />
+                        <Line type="monotone" dataKey="adherence" stroke="var(--primary)" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Adesão por medicamento */}
+          {dashboard.medication_adherence && dashboard.medication_adherence.length > 0 && (
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base font-semibold flex items-center gap-2">
+                  Adesão por medicamento
+                  {dashboard.medication_adherence.some((m) => m.total_doses > 0 && m.adherence < 50) && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-destructive" />
+                  )}
+                </CardTitle>
+                <p className="text-xs text-muted-foreground">
+                  Acompanhe o desempenho em cada medicamento e horário
+                </p>
+              </CardHeader>
+              <CardContent>
+                {dashboard.medication_adherence.length <= 4 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    {dashboard.medication_adherence.map((med) => (
+                      <MedicationAdherenceRow key={`${med.medication_id}-${med.scheduled_time}`} med={med} />
+                    ))}
+                  </div>
+                ) : (
+                  <Accordion type="single" collapsible className="w-full">
+                    <AccordionItem value="medications" className="border-none">
+                      <AccordionTrigger className="py-2 px-3 rounded-lg text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground hover:no-underline transition-all duration-200 cursor-pointer [&>svg]:size-5">
+                        Ver todos os {dashboard.medication_adherence.length} medicamentos e horários
+                      </AccordionTrigger>
+                      <AccordionContent>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-2">
+                          {dashboard.medication_adherence.map((med) => (
+                            <MedicationAdherenceRow key={`${med.medication_id}-${med.scheduled_time}`} med={med} />
+                          ))}
+                        </div>
+                      </AccordionContent>
+                    </AccordionItem>
+                  </Accordion>
+                )}
+              </CardContent>
+            </Card>
+          )}
         </TabsContent>
 
         {/* ── Prescrições ── */}
@@ -458,8 +546,8 @@ export function DoctorPatientDetail({ patient, onBack }: DoctorPatientDetailProp
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between flex-wrap gap-3">
                 <div>
-                  <CardTitle className="text-sm font-semibold">Adesão recente</CardTitle>
-                  <p className="text-xs text-muted-foreground mt-1">Desde o início do tratamento</p>
+                  <CardTitle className="text-sm font-semibold">Histórico mensal de adesão</CardTitle>
+                  <p className="text-xs text-muted-foreground mt-1">Mais recente primeiro</p>
                 </div>
                 <div className="flex items-center gap-3 flex-wrap">
                   {[
@@ -520,47 +608,6 @@ export function DoctorPatientDetail({ patient, onBack }: DoctorPatientDetailProp
               </div>
             </CardContent>
           </Card>
-          
-          {/* Adesão por medicamento */}
-          {dashboard.medication_adherence && dashboard.medication_adherence.length > 0 && (
-            <Card className="mt-4">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                  Adesão por medicamento
-                  {dashboard.medication_adherence?.some((m) => m.total_doses > 0 && m.adherence < 50) && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-destructive" />
-                  )}
-                </CardTitle>
-                <p className="text-xs text-muted-foreground mt-1">Acompanhe a adesão de cada medicamento</p>
-              </CardHeader>
-              <CardContent>
-                {dashboard.medication_adherence.length <= 3 ? (
-                  <div className="space-y-2">
-                    {dashboard.medication_adherence.map((med) => (
-                      <MedicationAdherenceRow key={`${med.medication_id}-${med.scheduled_time}`} med={med} />
-                    ))}
-                  </div>
-                ) : (
-                  <Accordion type="single" collapsible className="w-full">
-                    <AccordionItem value="medications" className="border-none">
-                        <AccordionTrigger className="py-2 px-3 rounded-lg text-sm font-medium text-muted-foreground 
-                        hover:bg-accent hover:text-foreground hover:no-underline transition-all duration-200 cursor-pointer [&>svg]:size-5">
-                        Ver todos os {dashboard.medication_adherence.length} medicamentos
-                      </AccordionTrigger>
-                      <AccordionContent>
-                        <div className="space-y-5 pt-1">
-                          {dashboard.medication_adherence.map((med) => (
-                            <MedicationAdherenceRow key={`${med.medication_id}-${med.scheduled_time}`} med={med} />
-                          ))}
-                        </div>
-                      </AccordionContent>
-                    </AccordionItem>
-                  </Accordion>
-                )}
-              </CardContent>
-            </Card>
-          )}
-
         </TabsContent>
       </Tabs>
     </div>
@@ -583,6 +630,7 @@ function PrescriptionList({
   refreshKey?: number
 }) {
   const [prescriptions, setPrescriptions] = useState<PrescriptionSummary[]>([])
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "suspended" | "history">("all")
   const [loading, setLoading] = useState(true)
   const [viewTarget, setViewTarget] = useState<{ detail: PrescriptionDetail; completed: boolean } | null>(null)
   const [editTarget, setEditTarget] = useState<PrescriptionDetail | null>(null)
@@ -686,20 +734,76 @@ function PrescriptionList({
     )
   }
 
+  const counts = {
+    all: prescriptions.length,
+    active: prescriptions.filter((p) => p.status === "active" && !isCompleted(p)).length,
+    suspended: prescriptions.filter((p) => p.status === "suspended").length,
+    history: prescriptions.filter((p) => p.status === "ended" || isCompleted(p)).length,
+  }
+
+  const filteredPrescriptions = prescriptions.filter((p) => {
+    if (statusFilter === "active") return p.status === "active" && !isCompleted(p)
+    if (statusFilter === "suspended") return p.status === "suspended"
+    if (statusFilter === "history") return p.status === "ended" || isCompleted(p)
+    return true
+  })
+
+  const filterChips: { key: "all" | "active" | "suspended" | "history"; label: string; count: number }[] = [
+    { key: "all", label: "Todas", count: counts.all },
+    { key: "active", label: "Ativas", count: counts.active },
+    { key: "suspended", label: "Suspensas", count: counts.suspended },
+    { key: "history", label: "Histórico", count: counts.history },
+  ]
+
   return (
     <>
+      <div className="flex items-center gap-2 flex-wrap mb-4">
+        {filterChips.map((chip) => {
+          const active = statusFilter === chip.key
+          return (
+            <button
+              key={chip.key}
+              type="button"
+              onClick={() => setStatusFilter(chip.key)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                active
+                  ? "bg-primary/10 text-primary border-primary/30"
+                  : "bg-background text-muted-foreground border-border hover:bg-muted/60 hover:text-foreground"
+              }`}
+            >
+              <span>{chip.label}</span>
+              <span className={`text-[11px] ${active ? "text-primary/80" : "text-muted-foreground/80"}`}>
+                ({chip.count})
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
+      {filteredPrescriptions.length === 0 ? (
+        <Card>
+          <CardContent className="py-10 text-center space-y-2">
+            <p className="text-sm text-muted-foreground">
+              Nenhuma prescrição nesta categoria.
+            </p>
+            <Button variant="outline" size="sm" onClick={() => setStatusFilter("all")}>
+              Ver todas
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
       <div className="flex flex-col gap-3">
-        {prescriptions.map((p) => (
+        {filteredPrescriptions.map((p) => (
           <Card
             key={p.prescription_id}
-            className="border-border cursor-pointer transition-all duration-200 hover:border-primary/40 hover:shadow-md hover:bg-muted/30"
+            className="border-border cursor-pointer transition-all duration-200 hover:border-primary/40 hover:shadow-sm hover:bg-muted/20"
             onClick={() => handleView(p)}
           >
-            <CardContent className="pt-2 pb-2">
+            <CardContent className="py-4">
               <div className="flex items-start justify-between gap-4">
 
                 {/* Informações principais */}
-                <div className="flex flex-col gap-4 min-w-0">
+                <div className="flex flex-col gap-3 min-w-0">
                   {/* Status + Data */}
                   <div className="flex items-center gap-2 flex-wrap">
                     {statusBadge(p.status, p)}
@@ -719,16 +823,13 @@ function PrescriptionList({
                     {[...new Set(p.medication_names)].map((name, index) => (
                       <span
                         key={`${name}-${index}`}
-                        className="inline-flex items-center gap-1 text-xs bg-primary/8 text-primary px-2 py-0.5 rounded-full border border-primary/15"
+                        className="inline-flex items-center gap-1 text-xs bg-primary/8 text-primary px-2.5 py-0.5 rounded-full border border-primary/15"
                       >
                         <Pill className="w-3 h-3" />
                         {name}
                       </span>
                     ))}
                   </div>
-
-                  {/* Total */}
-
                 </div>
 
                 {/* Botões — stopPropagation para não abrir modal */}
@@ -736,6 +837,14 @@ function PrescriptionList({
                   className="flex items-center gap-1 shrink-0"
                   onClick={(e) => e.stopPropagation()}
                 >
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground" onClick={() => handleView(p)}>
+                        <Eye className="w-4 h-4" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Ver detalhes</TooltipContent>
+                  </Tooltip>
                   {p.status === "active" && !isCompleted(p) && (
                     <>
                       <Tooltip>
@@ -809,7 +918,8 @@ function PrescriptionList({
             </CardContent>
           </Card>
         ))}
-      </div>   
+      </div>
+      )}
 
       {/* Modal: Visualizar */}
       <Dialog open={!!viewTarget} onOpenChange={(o) => !o && setViewTarget(null)}>
